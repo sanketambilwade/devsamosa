@@ -103,7 +103,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:15p
    uppercase. They were mono, which on Windows meant every column heading came out in Consolas
    next to buttons in Segoe UI. The rule now is: words take the button's face, figures keep
    --mono (the clock, day numbers, report counts, the recovery number). */
-.lbl,.secl,.pkh,.calhd span,th,.chead .pnm,.plangrid th,table.resp td::before{
+.lbl,.pkh,.calhd span,th,.chead .pnm,.plangrid th,table.resp td::before{
   font-family:var(--sans);font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .sp{margin-left:auto}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -201,8 +201,8 @@ label.f .lbl{margin-bottom:6px;display:block}
 body.viewer #dots{display:none}
 body.viewer #gout{display:inline-flex}
 body.viewer #ai,body.viewer #edit,body.viewer #edit2,body.viewer #ct,body.viewer #xl,
-body.viewer #dct,body.viewer #dxl,body.viewer #addp,body.viewer #tdy,
-body.viewer .rmdev,body.viewer .acts,body.viewer .foot .b.p{display:none!important}
+body.viewer #dct,body.viewer #dxl,body.viewer #tdy,
+body.viewer .acts,body.viewer .foot .b.p{display:none!important}
 body.viewer .gh{display:none}
 /* A disabled field still looks like a field, which reads as a form somebody has broken. For
    a guest they are text: no box, no chevron, no dimming. The status pill keeps its colour,
@@ -216,6 +216,8 @@ body.viewer #main select:disabled:not(.c-st){
 body.viewer .c-st:disabled{opacity:1;cursor:default;background-image:none}
 body.viewer .gt textarea:disabled::placeholder{color:var(--txt3);-webkit-text-fill-color:var(--txt3)}
 body.viewer .trk,body.viewer .bk{cursor:default}
+/* a viewer (the read-only token) has the Reports tab and nothing else: no tab bar, no bell */
+body.reader #segnav,body.reader #tabs,body.reader #bell{display:none!important}
 
 /* ---------------- header ---------------- */
 header{display:flex;align-items:center;gap:12px;padding:22px 0 14px;flex-wrap:wrap}
@@ -299,16 +301,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
   table.resp.gt td.pcell{order:1;flex:1 1 auto;min-width:0}
   table.resp.gt td[data-l="Status"]{order:2;flex:0 0 auto}
   table.resp.gt td.tcell{order:3;flex:1 0 100%;padding:0}
-  table.resp.gt td[data-l="Project"]{order:4;flex:1 1 auto;min-width:0}
+  table.resp.gt td[data-l="Project"]{order:4;flex:1 1 0;min-width:0}
   table.resp.gt td[data-l="Hours"]{order:5;flex:0 0 auto}
   table.resp.gt td.acts{order:6;flex:0 0 auto;display:flex;
     justify-content:flex-end;gap:2px;margin-left:auto}
   table.resp.gt .nm{gap:8px}
   table.resp.gt select.c-pr{width:100%;min-width:0}
-  /* it reveals on hover, which never happens on touch — so it was an invisible
-     but still tappable "remove developer" sitting beside every name. Removing
-     people belongs on Team & Projects; keep it off the typing screen. */
-  table.resp.gt .pcell .rmdev{display:none}
 }
 
 /* thumb-sized controls on touch layouts; the desktop keeps its compact sizing */
@@ -859,10 +857,6 @@ button,.chip,.cday,.mi,.pki,.bk,.seg button{touch-action:manipulation}
   .dayl{font-size:16px}
 
   /* reports */
-  .bigstats{grid-template-columns:1fr 1fr;gap:10px}
-  .bs{padding:13px 14px}
-  .bsv{font-size:27px}
-  .spark{height:60px}
   .menu{right:10px;left:10px;width:auto;top:52px}
 }
 @media (max-width:520px){
@@ -872,7 +866,6 @@ button,.chip,.cday,.mi,.pki,.bk,.seg button{touch-action:manipulation}
   .dcell span{font-size:8.5px}
 }
 @media (max-width:400px){
-  .bigstats{grid-template-columns:1fr}
   .wordmark{display:none}
   .tbar .b{font-size:12px;padding:0 11px}
 }
@@ -921,43 +914,81 @@ button,.chip,.cday,.mi,.pki,.bk,.seg button{touch-action:manipulation}
 .snap .b{margin-left:auto}
 .snap .b+.b{margin-left:0}
 
-/* ---- reports ---- */
-.bigstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
-.bs{padding:15px 17px;border-radius:var(--rp);background:var(--paper2);
-  border:var(--pbw) solid var(--edge);box-shadow:var(--pshadow2)}
-.bsv{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.bso{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--txt3)}
-.bsl{font-size:12px;color:var(--txt2);margin-top:6px;font-weight:600}
-.secn{border-top:1px solid var(--hair)}
-.secl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
-  color:var(--txt3);margin-bottom:12px}
-.statbar{display:flex;height:24px;border-radius:var(--rp2);overflow:hidden;background:var(--paper2);
-  border:1.5px solid var(--edge);gap:1.5px}
-.stg{transition:width .5s cubic-bezier(.2,.85,.25,1)}
-.stleg{display:flex;flex-wrap:wrap;gap:16px;margin-top:11px;font-size:13px;color:var(--txt2)}
-.stlg i{display:inline-block;width:9px;height:9px;border-radius:2px;
-  border:1px solid var(--edge);margin-right:6px}
-.stlg b{color:var(--txt);margin-left:4px}
-.ranks{display:flex;flex-direction:column;gap:9px}
-.rk{display:grid;grid-template-columns:22px minmax(84px,132px) 1fr 34px;
-  grid-template-areas:"n name bar v" ". meta meta meta";gap:4px 11px;align-items:center}
-.rkn{grid-area:n;font-family:var(--mono);font-size:11px;color:var(--txt3);text-align:right}
-.rkname{grid-area:name;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rkbar{grid-area:bar;position:relative;height:19px;background:var(--paper2);
-  border:1.5px solid var(--edge);border-radius:var(--rp2);overflow:hidden}
-.rkbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);
-  transition:width .5s cubic-bezier(.2,.85,.25,1)}
-.rkbar em{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
-.rkv{grid-area:v;font-family:var(--mono);font-size:14px;font-weight:700;text-align:right}
-.rkm{grid-area:meta;font-size:11.5px;color:var(--txt3);padding-left:0}
-@media(min-width:720px){.rk{grid-template-columns:22px 132px 1fr 34px 128px;
-  grid-template-areas:"n name bar v meta"}.rkm{text-align:right}}
-.spark{display:flex;align-items:flex-end;gap:4px;height:78px}
-.spk{flex:1;min-width:14px;display:flex;flex-direction:column;justify-content:flex-end;
-  align-items:center;height:100%;gap:5px}
-.spk i{display:block;width:100%;max-width:34px;background:var(--blue);border-radius:3px;
-  border:1.5px solid var(--edge);min-height:4px;transition:height .5s cubic-bezier(.2,.85,.25,1)}
-.spk em{font-family:var(--mono);font-size:10px;color:var(--txt3);font-style:normal}
+/* ---- reports: one digest, by developer or by project ---- */
+.rfil{border-top:1px solid var(--hair)}
+.rsum{font-size:13px;color:var(--txt2);font-weight:600;margin-bottom:14px}
+.rblk{border:var(--pbw) solid var(--red);border-radius:var(--rp);padding:10px 13px;margin-bottom:16px;
+  font-size:13.5px;line-height:1.55;background:rgba(255,59,48,.06)}
+.rblk>b{color:var(--red);display:block;margin-bottom:2px}
+.rdd{font-family:var(--mono);font-size:11.5px;color:var(--txt3);white-space:nowrap}
+.rdg{columns:330px 3;column-gap:22px}
+.rdp{break-inside:avoid;padding:0 0 14px}
+.rdp h4{margin:0 0 6px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rdp ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
+.rdp li{margin:0 0 5px}
+.rdp li .st{margin-left:3px;vertical-align:1px}
+.rpj{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--txt2);
+  border:1.5px solid var(--edge2);border-radius:var(--rp2);padding:2px 6px}
+.rpc{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;align-items:start}
+.rpcard{background:var(--paper2);border:var(--pbw) solid var(--edge);border-radius:var(--rp);
+  box-shadow:var(--pshadow2);padding:12px 14px}
+.rpcard h4{margin:0;font-size:15px;display:flex;align-items:center;gap:7px}
+.rpcard h4 .dot{width:9px;height:9px}
+.rnum{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--txt2)}
+.rnum em{font-style:normal;color:var(--red)}
+.rwho{font-size:12px;color:var(--txt3);margin:3px 0 8px;font-weight:600}
+.rln{display:flex;gap:8px;font-size:13.5px;line-height:1.45;padding:3px 0}
+.rln i{font-style:normal;width:14px;flex:0 0 auto;text-align:center;font-weight:800}
+.rln em{font-style:normal;font-size:12px;color:var(--txt3);margin-left:5px;white-space:nowrap}
+.rln.done i{color:var(--green)}.rln.progress i{color:var(--blue)}.rln.planned i{color:var(--txt3)}
+.rln.blocked i,.rln.blocked>span{color:var(--red);font-weight:700}
+.rquiet{margin-top:10px;font-size:12.5px;color:var(--txt3)}
+.ckpop{right:auto;max-height:min(60vh,420px);overflow:auto;min-width:200px}
+.ckr{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rp2);cursor:pointer;font-size:14px}
+.ckr:hover{background:var(--fill)}
+.ckr input{flex:0 0 auto;margin:0}
+.ckall{border-bottom:1px solid var(--hair);font-weight:700;border-radius:0}
+
+/* ---- alerts: the bell, the list, and the flag a person wears ---- */
+#bell{position:relative;padding-left:9px;padding-right:9px}
+#bell svg{width:16px;height:16px;display:block}
+#bell sup{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--red);color:#fff;font:800 10.5px/18px var(--mono);text-align:center;border:1.5px solid var(--edge);display:none}
+#bell.has sup{display:block}
+.alist{display:flex;flex-direction:column;max-height:min(62vh,560px);overflow:auto;padding-top:2px;padding-bottom:4px}
+.al{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid var(--hair);transition:opacity .18s}
+.al:last-child{border-bottom:0}
+.al.gone{opacity:0}
+.aic{width:27px;height:27px;border-radius:var(--rp2);border:1.5px solid var(--edge);display:grid;place-items:center;
+  font:800 13px/1 var(--sans);color:#fff;flex:0 0 auto}
+.alx{flex:1;min-width:0}
+.alt{font-size:14.5px;line-height:1.35}
+.als{font-size:12.5px;color:var(--txt2);margin-top:2px;overflow-wrap:anywhere}
+.aacts{display:flex;gap:6px;margin-top:8px}
+.afl{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+  font:800 10px/1 var(--mono);color:#fff;border:1.5px solid #22201e;flex:0 0 auto}
+.k-blocked,.k-over{background:var(--red)}
+.k-remind{background:#22201e}
+.k-missing{background:var(--grey)}
+.k-stuck{background:var(--saffron)}
+.k-away{background:var(--purple)}
+.k-free,.k-nextweek{background:var(--teal)}
+.ofc-badge{position:relative}
+.ofc-add{border-style:dashed;background:transparent;box-shadow:none;cursor:pointer;align-items:center;
+  justify-content:center;gap:6px;font:700 11.5px/1.25 var(--sans);color:var(--txt);text-align:center;padding:8px 4px}
+.ofc-add:hover{background:rgba(253,250,240,.08)}
+.ofc-plus{width:34px;height:34px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;
+  font:800 22px/1 var(--sans)}
+.psheet{display:flex;flex-direction:column;gap:8px}
+.psheet .b{justify-content:flex-start;width:100%}
+.psheet .b.d{margin-top:8px}
+#bq .chip.on{background:var(--sel);color:var(--selink)}
+.ofc-badge .afl{position:absolute;top:22px;right:5px;z-index:1}
+.nm .afl{margin-left:2px}
+.ofc-p.fl .ofc-tag{color:#fff;background:var(--red);box-shadow:0 1px 0 rgba(20,18,16,.35)}
+.ofc-p[data-fk=remind] .ofc-tag{background:#22201e}
+.ofc-p[data-fk=away] .ofc-tag{background:var(--purple)}
+.ofc-p[data-fk=stuck] .ofc-tag{background:var(--saffron);color:#2b2622}
 
 /* ---- chips ---- */
 .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -967,9 +998,6 @@ button,.chip,.cday,.mi,.pki,.bk,.seg button{touch-action:manipulation}
   box-shadow:var(--pshadow2)}
 .chip:hover{background:var(--paper3)}
 .chip:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(0,0,0,0)}
-.chip.add{color:var(--blue)}
-.chip.on .x{color:var(--txt3);font-size:11px;margin-left:1px}
-.chip.on:hover .x{color:var(--red)}
 
 /* ---- plan grid ---- */
 .brushes{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;background:var(--paper2);
@@ -998,9 +1026,6 @@ th.freecol{color:var(--txt3)}
 .dense .tcell textarea{font-size:13.5px;padding:5px 8px}
 .dense td{vertical-align:top}
 .dense .pcell,.dense .acts,.dense td:has(.c-st){vertical-align:middle}
-.pcell .rmdev{opacity:0;margin-left:2px;font-size:11px;transition:opacity .14s}
-.pcell:hover .rmdev{opacity:.75}
-.pcell .rmdev:hover{opacity:1}
 .acts .bul,.acts .num{font-size:11px;font-weight:700;color:var(--txt3)}
 .acts .bul:hover,.acts .num:hover{color:var(--blue);background:rgba(10,132,255,.12)}
 
@@ -1023,8 +1048,19 @@ select.c-st{font-family:var(--sans);font-weight:700;font-size:10px;letter-spacin
 .foot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 14px;
   background:var(--paper2);border-top:var(--pbw) solid var(--edge)}
 .tips{padding:0 14px 12px;font-size:11.5px;color:var(--txt3)}
+.pfree{display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;border-bottom:1px solid var(--hair)}
+.pfr{display:flex;align-items:baseline;gap:10px}
+.pfr>.lbl{flex:0 0 112px;padding-top:2px}
+.pfr .chips{gap:6px}
+.fch{padding:4px 9px}
+.fch em{font-style:normal;font-weight:600;color:var(--txt3);font-size:11.5px}
+@media(max-width:720px){.pfr{flex-direction:column;gap:5px}.pfr>.lbl{flex:none}}
+button.pnm{border:0;border-radius:0;text-align:left;font:inherit;font-size:13.5px;
+  font-weight:500;color:var(--txt);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.pnm:hover{color:var(--blue)}
+.dcell.wkc b{font-size:12px}
 .tips b{color:var(--txt2);font-weight:600}
-@media(max-width:720px){.tips{display:none}.pcell .rmdev{opacity:.7}}
+@media(max-width:720px){.tips{display:none}}
 
 /* ---- wordmark: a slow highlight passes across, then rests ---- */
 .wordmark{background:linear-gradient(100deg,var(--txt) 0%,var(--txt) 40%,var(--saffron) 50%,
@@ -1210,6 +1246,7 @@ header{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
     <span class="wordmark">DevSamosa</span>
     <div class="seg navseg" id="segnav"></div>
     <div class="hbtns">
+      <button class="b s" id="bell" title="Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sup id="belln"></sup></button>
       <button class="b s" id="dots" title="Menu">•••</button>
       <button class="b s" id="gout" title="Sign out">Sign out</button>
     </div>
@@ -1483,12 +1520,14 @@ const GHKEY='devsamosa:gh', SHFILE='shared.json';
    per device, as before.                                                   */
 const GHENC={"salt":"hWTE8Bc6CQvaKxXN96IfXA==","iv":"LPFj/Cr23wNCXSma","ct":"fN+EiqTHmm2NkUgd8WgqBoDuFN4Xwva3aY77zibuKaGwvjGFTAhCIZfkEegnnYf+nOjsQWwfhFU1/lx4TKN6y6KsjYnPb/CvB89u2T/1uSQMqgAnTFrNyZCsDje+Ar70EI3Rdsjv801GULfVDJUH+EJwoT3Sz12Ok7eYp+61tHsHGcPf0jAySiL4ccMX7Nx7gnKpb0ps7IMUOs5Rtj/4u8Nr5U3uMz4LRSP5XicCaz+m4lRGiiZwxcrawQ==","it":600000};
 
-/* The guest half of the sign-in. Two passphrases, two sealed blobs, two GitHub tokens: the
-   admin one can write, the guest one is a fine-grained PAT with Contents: Read, so GitHub
-   itself refuses a guest's PUT. That is the security. Everything below about read-only mode is
-   tidiness on top of it — a guest who opens devtools and lifts the token still gets a 403.
-   null until setup-shared-login.js has been given a read-only token. */
+/* The guest sign-in: {demo:1} sealed under the guest password and no token at all. It opens
+   the invented sample board below. Set by set-guest-password.js. */
 const GHVIEW={"salt":"Ll/ZQU6jAQMF6GZoH1d+cQ==","iv":"O1G7ymPdy5fZRP/2","ct":"p+qkng0gm0yu69ik8YRxFMwWpKt2F+PpQVg=","it":600000};
+/* The viewer sign-in (Nov 2026): the REAL board, read-only, Reports tab only. Its blob holds a
+   second token, fine-grained with Contents: Read-only, so GitHub itself refuses a viewer's
+   write. save() refusing and the hidden controls are tidiness on top of that. Set by
+   set-viewer-password.js, which refuses a token that can write. */
+const GHREAD=null;
 /* The board a guest sees. Every name and project in here is invented, and has to be: this file
    is public, and the whole point of the sample board is that it can be handed to a stranger.
    For a trial it is also the better answer than the real one — somebody evaluating the tool
@@ -1530,7 +1569,7 @@ async function ghUnlock(pass){
   if(!cfg.owner||!cfg.repo||!cfg.token)throw new Error('bad payload');
   return cfg;
 }
-/* One field, two passwords. AES-GCM throws on the wrong key, so trying each blob in turn is
+/* One field, three passwords. AES-GCM throws on the wrong key, so trying each blob in turn is
    both the login check and the role check, and neither password reveals anything about the
    other. Admin is tried first: if somebody ever sets both to the same string, they get the
    one that can edit rather than a silent demotion. */
@@ -1544,6 +1583,10 @@ async function ghUnlockAny(pass){
        out again — it cost a second fine-grained PAT to make and to renew, for a trial audience
        better served by an invented team than by a real one. */
     if(cfg.demo)return{cfg,role:'viewer'};
+  }catch(e){}}
+  if(GHREAD){try{
+    const cfg=await ghOpen(pass,GHREAD);
+    if(cfg.owner&&cfg.repo&&cfg.token)return{cfg,role:'reader'};
   }catch(e){}}
   return null;
 }
@@ -1624,7 +1667,11 @@ function b64dec(b){
 
 const ghRepo=()=>'/repos/'+GH.owner+'/'+GH.repo;
 async function ghApi(path,opts={}){
-  const r=await fetch('https://api.github.com'+path,{...opts,headers:{
+  /* no-store: GitHub sends Cache-Control max-age=60, so without it the browser answered the
+     poll's "where is the branch now?" from its cache with the head from before our own last
+     save. The app took that for another device, reloaded the older board over the newer one,
+     and the row just typed went blank — then 409'd on the next save. */
+  const r=await fetch('https://api.github.com'+path,{cache:'no-store',...opts,headers:{
     Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json',
     'X-GitHub-Api-Version':'2022-11-28',
     ...(opts.body?{'Content-Type':'application/json'}:{}),...(opts.headers||{})}});
@@ -1653,11 +1700,20 @@ function ghSplit(db){
   out[SHFILE]=JSON.stringify({v:db.v,authV:db.authV,dataV:db.dataV,
     user:db.user,pass:db.pass,recovery:db.recovery,roster:db.roster||[],
     people:db.people||[],projects:db.projects||[],sprint:db.sprint,
-    away:db.away||{}},null,1);
+    away:db.away||{},
+    /* only once they exist, so a board that never used them does not rewrite shared.json; and
+       then always, even empty — an absent field would let another device's copy survive a merge */
+    ...(db.reminders?{reminders:db.reminders}:{}),...(db.seen?{seen:db.seen}:{}),
+    ...(db.carried?{carried:db.carried}:{}),...(db.aikey!==undefined?{aikey:db.aikey}:{})},null,1);
   ghIds(db).forEach(id=>by[id]={updates:[],allocs:[]});
   (db.updates||[]).forEach(u=>{const b=by[u.personId];if(b)b.updates.push(u)});
   (db.allocs||[]).forEach(a=>{const b=by[a.personId];if(b)b.allocs.push(a)});
-  Object.keys(by).forEach(id=>out[pfile(id)]=JSON.stringify(by[id],null,1));
+  /* in id order, as ghMerge reads them back: written in push order instead, a board whose rows
+     were made in the same millisecond (carry-forward makes a dozen at once) came back from a load
+     sorted differently, looked unsaved, and asked "leave site?" on every close */
+  const byId=(x,y)=>x.id<y.id?-1:x.id>y.id?1:0;
+  Object.keys(by).forEach(id=>{by[id].updates.sort(byId);by[id].allocs.sort(byId);
+    out[pfile(id)]=JSON.stringify(by[id],null,1)});
   return out;
 }
 function ghMerge(files){
@@ -1714,20 +1770,33 @@ const ghStale=e=>e.status===409||e.status===422;
    every shard EXCEPT the ones we are part-way through writing — those hold what
    the user is typing right now. Reloading over the top of them is what silently
    threw an update away. */
-async function ghRebase(mine){
+/* "Mine" is every shard that differs from what we last knew the repo held — worked out after
+   the load, not before, so typing that landed while it was in flight is kept too. Returns
+   whether anything of ours is still waiting to be written. */
+async function ghRebase(){
+  const base=GH.last;
   await ghLoad();                        /* refreshes head, tree, shas and last */
-  const merged={...GH.last,...mine};
+  const now=ghSplit(DB),merged={...GH.last};
+  let mine=0;
+  Object.keys(now).forEach(p=>{if(now[p]!==base[p]){merged[p]=now[p];mine++}});
   try{DB={...DB,...ghMerge(merged)}}catch(e){}
   /* never re-render under someone's fingers; the next natural render catches up */
   if(!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();
+  return mine>0;
 }
+const ghDirty=()=>{const f=ghSplit(DB);return Object.keys(f).some(p=>f[p]!==GH.last[p])};
 
 async function ghPutOne(path,text){
   const body={message:ghMsg(path),content:b64enc(text),branch:GH.branch};
   if(GH.shas[path])body.sha=GH.shas[path];
+  const prev=GH.head;
   const r=await ghApi(ghRepo()+'/contents/'+path,{method:'PUT',body:JSON.stringify(body)});
   GH.shas[path]=r.content.sha;GH.last[path]=text;
-  GH.head=r.commit.sha;GH.tree='';         /* root tree moved; refetched when needed */
+  /* GitHub commits on top of whatever the branch holds, so if another device landed in between
+     our commit sits on theirs — taking it as our head skipped their change for good. Keep the
+     old head instead and the next poll sees the move and fetches it. */
+  if((r.commit.parents||[]).some(x=>x.sha===prev))GH.head=r.commit.sha;
+  GH.tree='';                              /* root tree moved; refetched when needed */
   return true;
 }
 /* several files at once (say, removing a person, or the very first save) go in
@@ -1772,8 +1841,7 @@ async function ghFlush(attempt){
     return await ghCommitAll(files,changed,gone);
   }catch(e){
     if(!ghStale(e)||n>=3)throw e;
-    const mine={};changed.forEach(p=>mine[p]=files[p]);
-    await ghRebase(mine);
+    await ghRebase();
     if(!n)toast('Merged an update from another device');
     return await ghFlush(n+1);            /* write again against the fresh shas */
   }
@@ -1794,14 +1862,19 @@ async function ghSave(){
 async function ghPoll(){
   if(document.hidden||!GH.token||GH.busy||DRAG||document.activeElement&&
      /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  /* Holds the save lock, so a write cannot move GH.last under the load. It used to replace the
+     whole board with the repo's copy, which threw away anything typed but not yet written —
+     a failed save, or one still in its debounce. The rebase keeps those and they go out next. */
+  GH.busy=true;let moved=false,mine=false;
   try{
     const head=await ghHead();                /* one request; usually the whole tick */
-    if(!head||head===GH.head)return;
-    const fresh=await ghLoad();
-    if(fresh){try{DB={...DB,...JSON.parse(fresh)}}catch(e){}}
-    render();toast('Updated from another device');
-  }catch(e){}
+    if(head&&head!==GH.head){moved=true;mine=await ghRebase()}
+  }catch(e){}finally{GH.busy=false}
+  if(mine||GH.again){GH.again=false;save()}
+  if(moved)toast('Updated from another device');
 }
+/* the last few seconds of typing are only in memory until the commit lands */
+addEventListener('beforeunload',e=>{if(STORE.mode==='github'&&ADMIN&&GH.token&&ghDirty())e.preventDefault()});
 function ghWatch(){
   clearInterval(GH.poll);
   GH.poll=setInterval(ghPoll,15000);
@@ -1838,7 +1911,7 @@ function ghTeamLock(why){
       You have opened this inside a chat app. It will forget your PIN every time you
       close it — tap the <b>•••</b> menu and choose <b>Open in browser</b> first.</p>`:''}
     <p class="hint" style="margin-top:14px">Everyone on the team uses the same password and
-      sees the same board.${GHVIEW?' A guest password opens a sample board to look round.':''}
+      sees the same board.${GHVIEW?' A guest password opens a sample board to look round.':''}${GHREAD?' A viewer password opens the reports, read-only.':''}
       <a href="#" id="own">Use this device only</a></p>
   </div>`;
   if(why)$('#err').textContent=why;
@@ -1858,6 +1931,7 @@ function ghTeamLock(why){
     const r=await ghUnlockAny(pw);
     if(!r){$('#go').disabled=false;return fail('That password is not right')}
     if(r.role==='admin')return ghPinNew(r.cfg);
+    if(r.role==='reader')return readerStart(r.cfg);
     /* A guest is a visitor: no PIN, nothing sealed into their browser, and the session goes
        when the tab does. They retype the password next time, which is what you want from
        something you hand out for a trial. */
@@ -1894,6 +1968,16 @@ async function demoStart(){
   await setSession('guest','viewer');
   enter();
   toast('Sample board — a copy for looking round. Nothing here is saved.');
+}
+/* A viewer on the real board, through the read-only token: Reports and nothing else. Like a
+   guest there is no PIN and nothing sealed into the browser; the token sits in sessionStorage
+   until the tab closes or they sign out. A guest never holds a token, so this cannot be one. */
+const isReader=()=>!ADMIN&&!!GH.token;
+async function readerStart(cfg){
+  Object.assign(GH,{owner:cfg.owner,repo:cfg.repo,branch:cfg.branch||'main',token:cfg.token});
+  ghMemSave({...cfg,role:'reader'});
+  await setSession('reader','viewer');ADMIN=false;view='reports';
+  await ghStart();
 }
 
 /* a keypad-friendly field: type=password keeps it hidden, inputmode drives the
@@ -2131,12 +2215,17 @@ function save(msg){
   /* the app half of read-only; a guest's token is refused by GitHub as well */
   if(!ADMIN)return;
   clearTimeout(saveT);
+  clearTimeout(save.b);save.b=setTimeout(bellSync,500);     /* a status change can raise or clear one */
   saveT=setTimeout(async()=>{
+    /* A failed write is still in memory, so try again rather than wait for the next keystroke —
+       the last update of the call has no next keystroke. It used to say "Try Reload data",
+       and reloading is the one thing that throws the unsaved text away. */
+    const again=e=>{if(!(e&&(e.status===401||e.status===403)))setTimeout(save,8000)};
     try{
       const ok=await writeRaw(KEY,JSON.stringify(DB));
-      if(!ok)toast('Not saved — storage did not respond',1);
+      if(!ok){toast('Not saved yet — retrying…',1);again()}
       else if(msg)toast(msg);
-    }catch(e){toast('Not saved. Try Reload data from the ••• menu.',1)}
+    }catch(e){toast(e&&e.status===401?'Not saved — the board’s GitHub access has expired':'Not saved yet — retrying…',1);again(e)}
   },220);
 }
 /* pull in other people's edits when the shared file changes underneath us */
@@ -2380,12 +2469,16 @@ function boot2(){
     return;
   }
   render();
+  setTimeout(briefMaybe,1700);       /* after the entrance, not on top of it */
+  /* shards written before ghSplit sorted by id read back as changed; write them once, sorted,
+     rather than leave "leave site?" on every close until somebody happens to edit that person */
+  if(STORE.mode==='github'&&ADMIN&&GH.token&&ghDirty())save();
 }
 /* Restored Aug 2026 for the guest sign-in. Every write path already called need(); it had
    been stubbed to true when the viewer role was dropped. */
 function need(){
   if(ADMIN)return true;
-  toast('Signed in as a guest — the board is read-only',1);
+  toast('This sign-in is read-only',1);
   return false;
 }
 /* Controls that write are disabled outright rather than merely hidden, so one that escapes the
@@ -2394,6 +2487,7 @@ function need(){
 const RONAV='#dpick,#hpick,#hm,#hy,#rp,#rf,#rt';
 function lockdown(){
   document.body.classList.toggle('viewer',!ADMIN);
+  document.body.classList.toggle('reader',isReader());
   if(ADMIN)return;
   const keep=new Set($$(RONAV));
   $$('#main input,#main select,#main textarea').forEach(el=>{if(!keep.has(el))el.disabled=true});
@@ -2497,6 +2591,7 @@ function ticker(){
     <span class="uname">${esc(DB.user)}</span>`:'';
 }
 function render(){
+  if(isReader())view='reports';
   /* read it before #main is replaced; vPlan puts it back */
   if(view==='plan'){const c=$('.cal'); if(c)planScroll=c.scrollLeft}
   ticker();
@@ -2511,6 +2606,7 @@ function render(){
   if(onFloor)OFFICE.show();
   else({today:vToday,plan:vPlan,reports:vReports,setup:vSetup})[view]();
   if(!ADMIN)lockdown();
+  bellSync();
 }
 
 /* ==================== view: office ====================
@@ -3158,9 +3254,10 @@ function clockLights(m){
    assigned" is not a project whatever the project column happens to hold, so the card prints its
    dash for it: the line is answering "what are they on", and the answer is nothing yet. */
 function projOf(pid){
-  const r=DB.updates.find(u=>u.date===D.today()&&u.personId===pid);
-  if(!r||r.status==='unassigned')return null;
-  return DB.projects.find(x=>x.id===r.projectId)||null;
+  const t=D.today(), r=DB.updates.find(u=>u.date===t&&u.personId===pid);
+  if(r)return r.status==='unassigned'?null:DB.projects.find(x=>x.id===r.projectId)||null;
+  const a=DB.allocs.find(a=>a.personId===pid&&a.start<=t&&a.end>=t);
+  return a&&DB.projects.find(x=>x.id===a.projectId)||null;
 }
 const castOf=()=>floorCast().map(p=>p.id+':'+(p.sprite==null?'':p.sprite)
                                   +':'+(p.desk===0?'m':'')).join('|');
@@ -3169,9 +3266,10 @@ function railHTML(){
      actually here, and on a phone that is most of what you see without swiping. The ID number
      is the person's, not their place in the line, so it does not move with them — only --i,
      which is the deal-in stagger, counts along the rail as drawn. */
+  const F=flagsBy();
   return S.slice().sort((a,b)=>(a.ooo?1:0)-(b.ooo?1:0)||a.i-b.i).map((s,k)=>`
     <div class="ofc-badge${s.ooo?' out':''}" data-p="${s.p.id}" style="--i:${k}">
-      <div class="ofc-bhd"><span>ID</span><span>${pad(s.i+1)}</span></div>
+      <div class="ofc-bhd"><span>ID</span><span>${pad(s.i+1)}</span></div>${flagHTML(F[s.p.id])}
       ${(s.p.guest||!ADMIN)?`<div class="ofc-face gst">
         <div class="ofc-frame">${portrait(s.p)}</div></div>`
       :`<button class="ofc-face" data-act="char" title="Change character">
@@ -3190,7 +3288,8 @@ function railHTML(){
           <option value="out"${s.ooo?' selected':''}>OOO</option>
         </select></div>`
         :`<div class="ofc-bst gst" title="Read-only"><i></i>${s.ooo?'OOO':'WORKING'}</div>`}
-    </div>`).join('');
+    </div>`).join('')+(ADMIN?`<button class="ofc-badge ofc-add" title="Add a developer" style="--i:${S.length}">
+      <span class="ofc-plus">+</span><span>Add a<br>developer</span></button>`:'');
 }
 function headHTML(m){
   if(m===undefined)m=nowMin();
@@ -3199,10 +3298,15 @@ function headHTML(m){
   return `${n} in the office${out?` · ${out} out`:''}`;
 }
 /* who is out can change from Today, and that is not worth a rebuild */
+function floorFlags(){
+  const F=flagsBy();
+  els.forEach(el=>{const a=F[el.dataset.p];el.classList.toggle('fl',!!a);el.dataset.fk=a?a.k:''});
+}
 function refresh(){
   const away=awayIds();
   S.forEach(s=>{s.ooo=away.has(s.p.id)});
   $('.ofc-rail').innerHTML=railHTML();
+  floorFlags();
   $('#ofccount').textContent=headHTML();
 }
 function visible(v){ shown=v; }
@@ -3247,6 +3351,7 @@ function mount(){
     <div class="ofc-spr"></div><div class="ofc-tag">${esc(s.p.name.split(/\s+/)[0])}</div></div>`).join('');
   board.appendChild(layer);
   els=[...layer.querySelectorAll('.ofc-p')];
+  floorFlags();
   /* a monitor is dark until somebody is sat at it — there are more desks than developers, and
      an unclaimed one is never touched by the loop. The manager's faces away, so it has none. */
   screens=S.map(s=>{
@@ -3295,14 +3400,14 @@ function mount(){
      control for them, but finding the person they just tapped is not an edit. */
   board.onclick=e=>{const t=e.target.closest('[data-p]');if(t)showCard(t.dataset.p)};
   $('.ofc-rail').onclick=e=>{
+    if(e.target.closest('.ofc-add'))return addDev();
     const card=e.target.closest('[data-p]'); if(!card)return;
     const hit=e.target.closest('[data-act]');
     const act=hit&&hit.dataset.act;
     if(act==='status')return;                       // the select below handles itself
     if(!ADMIN)return;                                // a guest's card is a picture, not a control
-    if(isGuest(card.dataset.p))return openPerson(card.dataset.p);
-    if(act==='char')return charSheet(card.dataset.p);
-    goToPerson(card.dataset.p);
+    if(act==='char'&&!isGuest(card.dataset.p))return charSheet(card.dataset.p);
+    personSheet(card.dataset.p);
   };
   $('.ofc-rail').onchange=e=>{
     const sel=e.target.closest('select[data-act="status"]');
@@ -3326,11 +3431,74 @@ function showCard(pid){
   showCard.t=setTimeout(()=>card.classList.remove('lit'),1600);
 }
 
-/* Tapping somebody only goes somewhere if Today has a row for them. */
-function openPerson(pid){
-  if(!isGuest(pid))return goToPerson(pid);
-  toast(pid.slice(GUEST.length)+' is on the roster but not on the board \u2014 '+
-    'add them on the Team tab to type updates for them');
+/* Everything you do to one person, from their card: the Office is where people are added and
+   removed, so those live here and nowhere else. Somebody on the roster but not on the board can
+   be put on it, or taken off the floor. */
+function personSheet(pid){
+  const g=isGuest(pid), p=g?{id:pid,name:pid.slice(GUEST.length)}:person(pid); if(!p)return;
+  const pr=g?null:projOf(pid);
+  modal(`<div class="ch"><h2>${esc(p.name)}</h2><span class="sub">${g?'On the floor, not on the standup board'
+      :esc([p.role,pr&&pr.name].filter(Boolean).join(' · '))}</span></div>
+    <div class="cb psheet">${g?`<button class="b p" data-a="join">Add to the standup board</button>`
+      :`<button class="b" data-a="standup">Open in Standup</button>
+      <button class="b" data-a="book">Book on Plan…</button>
+      <button class="b" data-a="face">Change character…</button>`}
+      <button class="b" data-a="remind">Remind me…</button>
+      <button class="b d" data-a="remove">${g?'Take off the floor':'Remove from the team'}</button></div>`);
+  $('.psheet').onclick=async e=>{
+    const a=(e.target.closest('[data-a]')||{}).dataset?.a; if(!a)return;
+    if(a==='standup'){close();return goToPerson(pid)}
+    if(a==='book')return bookForm(pid);
+    if(a==='face')return charSheet(pid);
+    if(a==='remind')return remindForm(pid);
+    if(a==='join'){addPerson(p.name);save(`${p.name} added to the board`);close();return render()}
+    if(a==='remove'){close();
+      if(g){if(!confirm(`Take ${p.name} off the office floor?`))return;
+        DB.roster=(DB.roster||[]).filter(n=>n!==p.name);save(`${p.name} taken off the floor`);return render()}
+      removePerson(pid)}
+  };
+}
+/* A new developer in one sheet: name, the character they walk around as, role and what they are
+   on. The project is booked on the Plan from today, which is what puts it on their card. */
+function addDev(){
+  if(!need())return;
+  const known=(DB.roster||[]).filter(n=>!DB.people.some(p=>p.name.toLowerCase()===n.toLowerCase())).sort();
+  const used=new Set([...FACEOF].map(([,n])=>n)), fri=D.add(D.monday(D.today()),11);
+  let pick=null;
+  modal(`<div class="ch"><h2>New developer</h2></div><div class="cb">
+    <label class="f"><span class="lbl">Name</span><input id="dn" list="dnl" placeholder="Full name" autocomplete="off"></label>
+    <datalist id="dnl">${known.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="lbl" style="margin:14px 0 6px">Character · dimmed ones are already on the floor</div>
+    <div class="ofc-pick">${Array.from({length:NSPR},(_,i)=>`<button class="ofc-pk${used.has(i)?' used':''}" data-i="${i}"
+      style="background-image:url(${ART}c${pad(i)}.png)"></button>`).join('')}</div>
+    <div class="row" style="margin-top:14px;flex-wrap:nowrap">
+      <label class="f" style="flex:1"><span class="lbl">Role</span><select id="dr">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select></label>
+      <label class="f" style="flex:1.4"><span class="lbl">Project</span><select id="dp"><option value="">Not yet</option>
+        ${DB.projects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}<option value="+">+ New project…</option></select></label></div>
+    <label class="f hidden" id="dpw" style="margin-top:10px"><span class="lbl">New project name</span><input id="dpn" placeholder="Payments v2"></label>
+    <label class="f hidden" id="duw" style="margin-top:10px"><span class="lbl">On it until</span><input type="date" id="du" value="${fri}"></label>
+    <div class="row" style="margin-top:16px"><button class="b p" id="ok">Add to the team</button><button class="b" id="cx">Cancel</button></div></div>`,
+    ()=>$('#dn').focus());
+  $('.ofc-pick').onclick=e=>{const b=e.target.closest('.ofc-pk');if(!b)return;
+    $$('.ofc-pk').forEach(x=>x.classList.toggle('on',x===b));pick=+b.dataset.i};
+  $('#dp').onchange=()=>{const v=$('#dp').value;$('#dpw').classList.toggle('hidden',v!=='+');
+    $('#duw').classList.toggle('hidden',!v);if(v==='+')$('#dpn').focus()};
+  $('#cx').onclick=close;
+  $('#ok').onclick=()=>{
+    const n=$('#dn').value.trim().replace(/\s+/g,' ');
+    if(!n)return toast('Type their name',1);
+    if(DB.people.some(x=>x.name.toLowerCase()===n.toLowerCase()))return toast(`${n} is already on the team`,1);
+    let pj=$('#dp').value;
+    if(pj==='+'){const nm=$('#dpn').value.trim();if(!nm)return toast('Name the new project',1);
+      const ex=DB.projects.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+      pj=ex?ex.id:uid();if(!ex)DB.projects.push({id:pj,name:nm,color:PAL[DB.projects.length%PAL.length]})}
+    const np=addPerson(n);
+    const r=$('#dr').value;if(r&&r!=='—')np.role=r;
+    if(pick!=null)np.sprite=pick;
+    if(pj)addBooking(np.id,D.today(),$('#du').value||fri,pj);
+    save(`${n} joined the team`);close();render();
+    setTimeout(()=>showCard(np.id),500);
+  };
 }
 function goToPerson(pid){
   view='today';
@@ -3338,7 +3506,7 @@ function goToPerson(pid){
   const f=$$(`#main tr[data-p="${pid}"] .c-tk`)[0];
   if(f){f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.focus(),260)}
 }
-return{show,stop,visible,build,wantOf,anchorFor,state:()=>S,setSeed:v=>{daySeed=v;cache.clear()},
+return{show,stop,visible,build,wantOf,anchorFor,state:()=>S,addDev,setSeed:v=>{daySeed=v;cache.clear()},
        lights:on=>setLights(on),lit:()=>LIT,
        phaseAt,DAY,bfs};   // bfs is out here so a harness can check the route spread
 })();
@@ -3536,17 +3704,18 @@ function vToday(){
      had to show something, and what it showed was whichever project happened to be first —
      so a row nobody had touched read as real work on a real client. */
   const prOpts=sel=>`<option value=""${sel?'':' selected'}>—</option>`+
-    DB.projects.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+    DB.projects.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)}</option>`).join('')+
+    (ADMIN?'<option value="+">+ New project…</option>':'');
   const stOpts=sel=>STATUSES.map(s=>
     `<option value="${s}" ${sel===s?'selected':''}>${STSHORT[s]||s}</option>`).join('');
 
+  const F=isToday?flagsBy():{};
   const body=ppl.map(p=>{
     const mine=rows.filter(r=>r.personId===p.id);
     return (mine.length?mine:[null]).map((r,i)=>`<tr class="${r&&r.task?'':'ghost'}" data-p="${p.id}" data-id="${r?r.id:''}">
       <td data-l="Developer" class="pcell">${i?'<span class="cont">↳</span>':
         `<div class="nm"><span class="av">${initials(p.name)}</span>
-          <span class="who">${esc(p.name)}</span>
-          <button class="i rmdev" title="Remove ${esc(p.name)} from the team">✕</button></div>`}</td>
+          <span class="who">${esc(p.name)}</span>${flagHTML(F[p.id])}</div>`}</td>
       <td data-l="Task" class="full tcell"><textarea class="c-tk" rows="1"
         placeholder="${ADMIN?(i?'Another task…':'Type today\u2019s update…'):'—'}">${esc(r?r.task:'')}</textarea></td>
       <td data-l="Project"><select class="c-pr">${prOpts(r?r.projectId:'')}</select></td>
@@ -3573,8 +3742,7 @@ function vToday(){
       <div class="sp"></div>
       <button class="b p s" id="ai">✦ Fill from notes</button>
       <button class="b s" id="edit">Edit table ▾</button>
-      <button class="b w s" id="ct">Copy for Teams</button>
-      <button class="b s" id="xl">Excel</button>
+      <button class="b w s" id="share">Share ▾</button>
     </div>
     <div class="scrollx"><table class="resp gt sheet dense">
       <thead><tr><th style="width:220px">Developer</th><th>Task</th>
@@ -3587,8 +3755,6 @@ function vToday(){
     <div class="foot">
       <button class="b p" id="saveb">Save</button>
       <span class="sub" id="savedat">Saves automatically as you type</span>
-      <div class="sp"></div>
-      <button class="b s" id="addp">+ Add developer</button>
     </div>
     <div class="tips"><b>Enter</b> starts a new bullet · <b>Ctrl+Enter</b> jumps to the next developer · <b>•</b> and <b>1.</b> turn a task into a list</div>
   </div>`;
@@ -3600,13 +3766,12 @@ function vToday(){
   $('#next').onclick=()=>{day=nextWork(D.add(day,1));render()};
   if($('#tdy'))$('#tdy').onclick=()=>{day=D.today();render()};
   $('#ai').onclick=aiForm;
-  $('#addp').onclick=personForm;
-  $('#ct').onclick=()=>copyTable(dayTable(day),`DevSamosa standup · ${D.long(day)}`);
-  $('#xl').onclick=()=>xlsx([{name:'Standup',rows:dayTable(day)}],`devsamosa-standup-${day}`);
+  $('#share').onclick=e=>miniMenu(e.currentTarget,[
+    ['Copy for Teams',()=>copyTable(dayTable(day),`DevSamosa standup · ${D.long(day)}`)],
+    ['Download Excel',()=>xlsx([{name:'Standup',rows:dayTable(day)}],`devsamosa-standup-${day}`)]]);
   $('#edit').onclick=e=>miniMenu(e.currentTarget,[
     [DETAILS?'Hide hours column':'Show hours column',()=>{DETAILS=!DETAILS;render()}],
     ['Copy yesterday',()=>carryOver()],
-    ['Add developer',personForm],
     ['Import from Excel',importForm]
   ]);
   $('#saveb').onclick=()=>{
@@ -3637,6 +3802,10 @@ function vToday(){
        left the screen and the record disagreeing. */
     tr.querySelector('.c-pr').onchange=()=>{
       const pr=tr.querySelector('.c-pr'), st=tr.querySelector('.c-st');
+      if(pr.value==='+'){pr.value=(DB.updates.find(u=>u.id===tr.dataset.id)||{}).projectId||'';
+        return newProject(id=>{if(!id)return;
+          if(!pr.querySelector(`option[value="${id}"]`))pr.insertBefore(new Option(prname(id),id),pr.lastElementChild);
+          pr.value=id;pr.onchange();render()})}
       if(pr.value&&st.value==='unassigned')st.value='progress';
       else if(!pr.value&&st.value==='progress'&&!tr.querySelector('.c-tk').value.trim())
         st.value='unassigned';
@@ -3657,16 +3826,6 @@ function vToday(){
     };
     const del=tr.querySelector('.del');
     if(del)del.onclick=()=>{DB.updates=DB.updates.filter(u=>u.id!==tr.dataset.id);save('Task deleted');render()};
-    const rm=tr.querySelector('.rmdev');
-    if(rm)rm.onclick=()=>{
-      const p=person(tr.dataset.p),n=DB.updates.filter(u=>u.personId===p.id).length;
-      if(!confirm(`Remove ${p.name} from the team?\n\n${n} update${n===1?'':'s'} and their plan will be deleted. The name stays in the list so you can add them back.`))return;
-      rememberName(p.name);
-      DB.people=DB.people.filter(x=>x.id!==p.id);
-      DB.updates=DB.updates.filter(u=>u.personId!==p.id);
-      DB.allocs=DB.allocs.filter(a=>a.personId!==p.id);
-      save(`${p.name} removed`);render();
-    };
   });
 }
 
@@ -3752,46 +3911,81 @@ function localParse(text){
   });
   return out;
 }
-async function aiParse(text){
+/* ---- AI fill ----------------------------------------------------------------------------
+   The Anthropic key is pasted once, on any signed-in device, and kept in shared.json sealed under
+   the board's GitHub token. So every device signed in to the board can use it, a guest — who never
+   holds the token — cannot, and it is never in the public index.html. That is the same reach as
+   the token itself: anyone with the team password. When the token is replaced the old seal no
+   longer opens, and the app asks for the key again. */
+const AIMODEL='claude-opus-5-5', AIAPI='https://api.anthropic.com/v1';
+const aiHeaders=k=>({'content-type':'application/json','x-api-key':k,'anthropic-version':'2026-10-21',
+  /* the key is the user's own and the page is theirs; the browser is the only place this runs */
+  'anthropic-dangerous-direct-browser-access':'true'});
+async function aiKey(){
+  if(STORE.mode!=='github'||!GH.token||!DB.aikey)return '';
+  const c=aiKey.c;if(c&&c.ct===DB.aikey.ct&&c.tok===GH.token)return c.k;
+  try{const o=await ghOpen(GH.token,DB.aikey);aiKey.c={ct:DB.aikey.ct,tok:GH.token,k:o.k};return o.k}
+  catch(e){return ''}
+}
+function aiKeyForm(then){
+  if(!need())return;
+  if(STORE.mode!=='github'||!GH.token)return toast('AI fill needs the shared team board',1);
+  const has=!!DB.aikey;
+  modal(`<div class="ch"><h2>AI key</h2></div><div class="cb">
+    <p class="hint" style="margin:0 0 12px">An Anthropic API key from console.anthropic.com, with billing set up. It is
+      stored once for the whole board, encrypted, and works on every device signed in with the team password.
+      Roughly ₹10–15 per standup transcript.</p>
+    <label class="f"><span class="lbl">API key</span><input id="akk" type="password" autocomplete="off" placeholder="${has?'Saved — paste a new one to replace it':'sk-ant-…'}"></label>
+    <div class="sub" id="akm" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:16px"><button class="b p" id="ok">Save</button><button class="b" id="cx">Cancel</button>
+      ${has?'<div class="sp"></div><button class="b d" id="akrm">Remove</button>':''}</div></div>`,()=>$('#akk').focus());
+  $('#cx').onclick=close;
+  if($('#akrm'))$('#akrm').onclick=()=>{DB.aikey=null;aiKey.c=null;save('AI key removed');close()};
+  $('#ok').onclick=async()=>{
+    const k=$('#akk').value.trim();if(!k)return toast('Paste the key first',1);
+    $('#ok').disabled=true;$('#akm').innerHTML='<span class="spin"></span> Checking the key…';
+    let r=null;try{r=await fetch(AIAPI+'/models',{headers:aiHeaders(k),cache:'no-store'})}catch(e){}
+    $('#ok').disabled=false;
+    if(!r||!r.ok){$('#akm').textContent=!r?'Could not reach Anthropic — check the connection and try again.'
+      :r.status===401?'That key was rejected.':`Anthropic answered ${r.status}.`;return}
+    DB.aikey=await ghSeal(GH.token,{k},10000);aiKey.c=null;
+    save('AI key saved');close();if(then)then();
+  };
+}
+async function aiParse(text,key){
   const roster=DB.people.map(p=>p.name).join('; ');
   const projs=DB.projects.map(p=>p.name).join('; ');
-  const prompt=`You convert messy standup notes or a call transcript into structured rows.
+  const row={type:'object',additionalProperties:false,required:['n','p','t','e','s'],properties:{
+    n:{type:'string',description:'The developer, spelled exactly as on the roster; the name as heard if nobody matches'},
+    p:{type:'string',description:'The project, spelled exactly as on the list, or "" if it is not clear'},
+    t:{type:'string',description:'What they are doing, in a short phrase of your own words, without their name'},
+    e:{type:'number',description:'Estimate in hours if one was given (a day is 8 hours), otherwise 0'},
+    s:{type:'string',enum:['planned','progress','blocked','done','ooo']}}};
+  const res=await fetch(AIAPI+'/messages',{method:'POST',
+    headers:{...aiHeaders(key),'anthropic-beta':'server-side-fallback-2026-07-01'},
+    body:JSON.stringify({model:AIMODEL,max_tokens:16000,fallbacks:'default',
+      output_config:{effort:'medium',format:{type:'json_schema',schema:{type:'object',additionalProperties:false,
+        required:['rows'],properties:{rows:{type:'array',items:row}}}}},
+      system:`You read the transcript of a daily standup call, or a manager's rough notes of one, and write down each developer's update so it can go on the team's board.
 
 Team roster: ${roster}
 Projects: ${projs}
 
-Rules:
-- One object per task mentioned. A person may have several tasks.
-- "n" must be the closest matching name from the roster, spelled exactly as in the roster. If nobody matches, use the name as heard.
-- "p" must be the closest matching project name from the list, or "" if unclear.
-- "t" is a short task description in your own words, under 12 words, no name prefix.
-- "e" is the estimate in HOURS as a number (convert days at 8h/day). Use 0 if no estimate is given.
-- "s" is one of: planned, progress, blocked, done.
-- Ignore greetings, small talk, and anything that is not a work update.
-
-Return ONLY a JSON array. No markdown fences, no commentary.
-Format: [{"n":"","p":"","t":"","e":0,"s":"progress"}]
-
-NOTES:
-${text.slice(0,7000)}`;
-  const res=await fetch("https://api.anthropic.com/v1/messages",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})
-  });
-  if(!res.ok)throw new Error('http '+res.status);
+One row per piece of work a developer reports; someone with two tasks gets two rows. Match names to the roster even when the transcript has them misheard, shortened or with a surname. Status: "done" for finished work, "blocked" when they are waiting on someone or something, "planned" for work not started yet, "ooo" when someone is said to be on leave or away, and "progress" otherwise. Leave out greetings, the manager's own questions, and anything that is not an update. A wrong row is worse than a missing one: the manager reviews every row before it is saved.`,
+      messages:[{role:'user',content:`<transcript>\n${text}\n</transcript>`}]})});
+  if(!res.ok){const e=new Error('http '+res.status);e.status=res.status;throw e}
   const data=await res.json();
-  let txt=(data.content||[]).map(b=>b.type==='text'?b.text:'').join('').trim();
-  txt=txt.replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
-  const a=txt.indexOf('['),b=txt.lastIndexOf(']');
-  if(a<0||b<0)throw new Error('no json');
-  const parsed=JSON.parse(txt.slice(a,b+1));
-  if(!Array.isArray(parsed)||!parsed.length)throw new Error('empty');
-  return parsed;
+  if(data.stop_reason==='refusal')throw Object.assign(new Error('refused'),{status:'refusal'});
+  if(data.stop_reason==='max_tokens')throw Object.assign(new Error('too long'),{status:'long'});
+  const rows=JSON.parse((data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')).rows;
+  if(!Array.isArray(rows))throw new Error('no rows');
+  return rows;
 }
 function aiForm(){
   if(!need())return;
   modal(`<div class="ch"><h2>Fill from notes</h2><span class="sub">${D.short(day)}</span></div><div class="cb aibox">
     <p class="hint" style="margin:0 0 11px">Paste a Teams transcript, your rough notes, or a chat thread. Names are matched to your roster and you review everything before it lands on the board.</p>
+    <div class="sub" id="aist" style="margin:0 0 10px"></div>
     <textarea id="tx" rows="9" style="font-size:13.5px" placeholder="Priya: finishing the retry logic on payments, about 6 hours left
 Arjun is blocked on the cold start crash, waiting on the vendor SDK
 Meera - admin console - role permissions screen - 2 days"></textarea>
@@ -3799,13 +3993,25 @@ Meera - admin console - role permissions screen - 2 days"></textarea>
       <button class="b" id="cx">Cancel</button><span class="sub" id="msg"></span></div></div>`,
     ()=>$('#tx').focus());
   $('#cx').onclick=close;
+  aiKey().then(k=>{const el=$('#aist');if(!el)return;
+    el.innerHTML=k?'✦ Read by Claude · <a href="#" id="aik">AI key</a>'
+      :STORE.mode==='github'&&GH.token?'Using the simple offline reader. <a href="#" id="aik">Add an AI key</a> to read real transcripts.'
+      :'Using the simple offline reader.';
+    const l=$('#aik');if(l)l.onclick=e=>{e.preventDefault();aiKeyForm(aiForm)}});
   $('#go').onclick=async()=>{
     const text=$('#tx').value.trim();
     if(text.length<10)return toast('Paste some notes first',1);
     $('#go').disabled=true;$('#msg').innerHTML='<span class="spin"></span> Reading the notes…';
     let items=null,how='';
-    try{items=await aiParse(text);how='ai'}
-    catch(e){items=localParse(text);how='local'}
+    const key=await aiKey();
+    if(key){
+      try{items=await aiParse(text,key);how='ai'}
+      catch(e){how='local:'+(e.status===401?'the AI key was rejected — replace it in ••• → AI key'
+        :e.status==='refusal'?'the AI declined this transcript':e.status==='long'?'the transcript was too long for one go'
+        :e.status===429||e.status>=500?'the AI service was busy'
+        :e.status?`the AI answered ${e.status}`:'the AI could not be reached')}
+    }else how='local';
+    if(!items)items=localParse(text);
     $('#go').disabled=false;$('#msg').textContent='';
     if(!items||!items.length){
       $('#msg').textContent='Nothing recognisable — try "Name: task, 4 hours" per line.';return;
@@ -3830,7 +4036,7 @@ function aiReview(items,how){
     </tr>`}).join('');
   const unmatched=items.filter(it=>!matchPerson(it.n||'')).length;
   modal(`<div class="ch"><h2>Review before adding</h2>
-      <span class="sub">${items.length} found${how==='local'?' · offline reader':''}</span></div>
+      <span class="sub">${items.length} found${how==='ai'?' · read by Claude':how==='local'?' · offline reader':` · offline reader, because ${esc(how.slice(6))}`}</span></div>
     <div class="cb" style="padding-bottom:8px">
       <p class="hint" style="margin:0">Untick anything wrong and fix names before you add. ${unmatched?`<b style="color:var(--red)">${unmatched} name${unmatched===1?'':'s'} didn't match your roster</b> — pick the right person or leave them unticked.`:''}</p>
     </div>
@@ -3858,11 +4064,6 @@ function aiReview(items,how){
 }
 
 /* ==================== team picker ==================== */
-function knownNames(){
-  const s=new Set([...(DB.roster||[]),...DB.people.map(p=>p.name)]);
-  if(typeof SEED!=='undefined')SEED.people.forEach(p=>s.add(p.name));
-  return [...s].sort((a,b)=>a.localeCompare(b));
-}
 function rememberName(n){
   DB.roster=DB.roster||[];
   if(!DB.roster.some(x=>x.toLowerCase()===n.toLowerCase()))DB.roster.push(n);
@@ -3873,50 +4074,56 @@ function addPerson(name){
   if(ex)return ex;
   const p={id:uid(),name:n,role:''};DB.people.push(p);rememberName(n);return p;
 }
-function personForm(){
-  const inTeam=sortedPeople();
-  const avail=knownNames().filter(n=>!DB.people.some(p=>p.name.toLowerCase()===n.toLowerCase()));
-  modal(`<div class="ch"><h2>Team</h2><span class="sub">${inTeam.length} on the board</span></div>
-    <div class="cb">
-      <div class="lbl" style="margin-bottom:8px">Not on the board — tap to add${avail.length?` (${avail.length})`:''}</div>
-      <div class="chips" id="avail">${avail.length?avail.map(n=>`<button class="chip add" data-n="${esc(n)}">+ ${esc(n)}</button>`).join('')
-        :'<span class="sub">Everyone known is already on the board.</span>'}</div>
-      <div class="lbl" style="margin:18px 0 8px">Add someone new</div>
-      <div class="row" style="flex-wrap:nowrap"><input id="nn" placeholder="Full name" style="flex:1">
-        <button class="b p" id="ok">Add</button></div>
-      <div class="lbl" style="margin:20px 0 8px">On the board — tap to remove</div>
-      <div class="chips">${inTeam.map(p=>`<button class="chip on rm" data-i="${p.id}">
-        <span class="av" style="width:20px;height:20px;font-size:9px">${initials(p.name)}</span>
-        ${esc(p.name)} <span class="x">✕</span></button>`).join('')}</div>
-      <div class="row" style="margin-top:20px"><button class="b" id="cx">Done</button></div>
-    </div>`,()=>$('#nn').focus());
-  $('#cx').onclick=close;
-  $('#ok').onclick=()=>{const n=$('#nn').value.trim();
-    if(!n)return toast('Type a name first',1);
-    if(DB.people.some(p=>p.name.toLowerCase()===n.toLowerCase()))return toast(`${n} is already on the board`,1);
-    addPerson(n);save();render();personForm();toast(`${n} added`)};
-  $('#nn').onkeydown=e=>{if(e.key==='Enter')$('#ok').click()};
-  $$('#modal .add').forEach(b=>b.onclick=()=>{addPerson(b.dataset.n);save();render();personForm()});
-  $$('#modal .rm').forEach(b=>b.onclick=()=>{
-    const p=person(b.dataset.i),n=DB.updates.filter(u=>u.personId===p.id).length;
-    if(n&&!confirm(`Remove ${p.name}?\n\n${n} update${n===1?'':'s'} and their plan will be deleted. The name stays in the list so you can add them back.`))return;
-    rememberName(p.name);
-    DB.people=DB.people.filter(x=>x.id!==p.id);
-    DB.updates=DB.updates.filter(u=>u.personId!==p.id);
-    DB.allocs=DB.allocs.filter(a=>a.personId!==p.id);
-    save();render();personForm();
-  });
+/* Off the board and off the floor. Their updates and bookings go too, as they always have — a
+   snapshot is taken first, so ••• → Backups can bring them back. Taking the name off the roster is
+   what stops them reappearing on the floor as a visitor, which is what "remove" means there. */
+async function removePerson(pid){
+  if(!need())return false;
+  const p=person(pid);if(!p)return false;
+  const n=DB.updates.filter(u=>u.personId===p.id).length;
+  if(!confirm(`Remove ${p.name} from the team?\n\n${n} update${n===1?'':'s'} and their plan will be deleted. A backup is kept first.`))return false;
+  await snapshot(`Before removing ${p.name}`);
+  DB.people=DB.people.filter(x=>x.id!==p.id);
+  DB.updates=DB.updates.filter(u=>u.personId!==p.id);
+  DB.allocs=DB.allocs.filter(a=>a.personId!==p.id);
+  DB.roster=(DB.roster||[]).filter(x=>x!==p.name);
+  save(`${p.name} removed`);render();return true;
 }
-
+/* a project from wherever a project is picked; hands back its id, or null if cancelled */
+function newProject(cb){
+  if(!need())return cb(null);
+  modal(`<div class="ch"><h2>New project</h2></div><div class="cb">
+    <label class="f"><span class="lbl">Project name</span><input id="npn" placeholder="Payments v2"></label>
+    <div class="row" style="margin-top:16px"><button class="b p" id="npok">Add</button><button class="b" id="npcx">Cancel</button></div></div>`,
+    ()=>$('#npn').focus());
+  const fin=v=>{close();cb(v)};
+  $('#npcx').onclick=()=>fin(null);
+  $('#npok').onclick=()=>{const n=$('#npn').value.trim();if(!n)return toast('Name the project',1);
+    const ex=DB.projects.find(x=>x.name.toLowerCase()===n.toLowerCase());
+    if(ex)return fin(ex.id);
+    const id=uid();DB.projects.push({id,name:n,color:PAL[DB.projects.length%PAL.length]});fin(id)};
+  $('#npn').onkeydown=e=>{if(e.key==='Enter')$('#npok').click()};
+}
 /* ==================== plan ==================== */
 let planView='week', anchor=null, DRAG=null, lastShift=0;
 /* where the day strip was scrolled to, carried across the render that replaces it */
 let planScroll=0;
-function planRange(){
+/* Working days only. A week is five columns, Monday to Friday; a month is one column per week
+   that has a working day in it, each five days wide underneath so a booking that ends on a
+   Wednesday still stops three-fifths of the way across. i is a working-day index from S. */
+/* "7–11 Dec", or "30 Nov–4 Dec" when a week straddles two months */
+const dspan=(a,b)=>{const A=D.p(a),B=D.p(b),m=x=>x.toLocaleDateString('en-GB',{month:'short'});
+  return A.getMonth()===B.getMonth()?`${A.getDate()}–${B.getDate()} ${m(B)}`:`${A.getDate()} ${m(A)}–${B.getDate()} ${m(B)}`};
+function planAxis(){
   const t=D.today();
   if(!anchor)anchor=planView==='week'?D.monday(t):D.som(t);
-  if(planView==='week'){const s=D.monday(anchor);return{s,e:D.add(s,6)}}
-  const s=D.som(anchor);return{s,e:D.eom(s)};
+  let S,E;
+  if(planView==='week'){S=D.monday(anchor);E=D.add(S,4)}
+  else{const m=D.som(anchor);S=D.monday(nextWork(m));E=D.add(D.monday(prevWork(D.eom(m))),4)}
+  const W=(D.diff(S,E)+3)/7, N=W*5;
+  const at=i=>D.add(S,Math.floor(i/5)*7+i%5);
+  const idx=d=>{if(d<S)return -1;if(d>E)return N;const k=D.diff(S,d);return Math.floor(k/7)*5+Math.min(k%7,5)};
+  return{S,E,W,N,at,idx};
 }
 function shiftPlan(dir){
   const t=D.today();
@@ -3960,14 +4167,25 @@ function vPlan(){
     <button class="b p" id="np">Add a project</button></div></div>`;
     $('#np').onclick=projectForm;return}
 
-  const {s:S,e:E}=planRange(), N=D.diff(S,E)+1, t=D.today();
-  const days=[];for(let i=0;i<N;i++)days.push(D.add(S,i));
+  const ax=planAxis(), {S,E,W,N}=ax, t=D.today(), month=planView==='month';
   const pct=i=>i/N*100;
-  const clampBar=(s,e)=>{const i0=Math.max(0,D.diff(S,s)),i1=Math.min(N-1,D.diff(S,e));
+  const clampBar=(s,e)=>{const i0=Math.max(0,ax.idx(nextWork(s))),i1=Math.min(N-1,ax.idx(prevWork(e)));
     return i1<i0?null:{l:pct(i0),w:pct(i1-i0+1)}};
+  const cols=month?Array.from({length:W},(_,k)=>({i:k*5,n:5,d:D.add(S,k*7)}))
+                  :Array.from({length:5},(_,k)=>({i:k,n:1,d:D.add(S,k)}));
+  const head=cols.map(c=>{const now=month?D.monday(t)===c.d:c.d===t;
+    return `<div class="dcell${month?' wkc':''} ${now?'tdy':''}" style="left:${pct(c.i)}%;width:${pct(c.n)}%">
+      ${month?`<b>${dspan(c.d,D.add(c.d,4))}</b><span>${now?'this week':'week'}</span>`
+        :`<b>${D.p(c.d).getDate()}</b><span>${D.p(c.d).toLocaleDateString('en-GB',{weekday:'short'})}</span>`}</div>`}).join('');
 
-  const head=days.map((d,i)=>`<div class="dcell ${D.wknd(d)?'wk':''} ${d===t?'tdy':''}" style="left:${pct(i)}%;width:${pct(1)}%">
-      <b>${D.p(d).getDate()}</b><span>${D.p(d).toLocaleDateString('en-GB',{weekday:'narrow'})}</span></div>`).join('');
+  /* who has a working day with nothing booked, this week (from today) and next */
+  const freeFrom=(pid,a,b)=>{for(let d=a;d<=b;d=D.add(d,1))if(!D.wknd(d)&&!loadOn(pid,d))return d;return null};
+  const m0=D.monday(t), m1=D.add(m0,7);
+  const freeRow=(label,a,b)=>{const f=sortedPeople().map(p=>[p,freeFrom(p.id,a,b)]).filter(x=>x[1]);
+    return `<div class="pfr"><span class="lbl">${label}</span><div class="chips">${f.length?f.map(([p,d])=>
+      `<button class="chip fch" data-p="${p.id}" data-d="${d}" title="Book ${esc(p.name)} from ${D.short(d)}">${esc(p.name)}${d>a?
+        ` <em>${D.p(d).toLocaleDateString('en-GB',{weekday:'short'})}</em>`:''}</button>`).join('')
+      :'<span class="sub">Nobody — everyone is booked</span>'}</div></div>`};
 
   const rows=sortedPeople().map(p=>{
     const L=laneMap(p.id);
@@ -3989,9 +4207,9 @@ function vPlan(){
         ghost=`<div class="bk ghostbk" style="left:${b.l}%;width:${b.w}%;top:${5+(DRAG.lane||L.count)*23}px">
           ${wd?wd+(wd===1?' day':' days'):'weekend'}</div>`;}
     }
-    return `<div class="prow"><div class="pnm">${esc(p.name)}</div>
+    return `<div class="prow"><button class="pnm" data-book="${p.id}" title="Book ${esc(p.name)}">${esc(p.name)}</button>
       <div class="trk" data-p="${p.id}" style="min-height:${h}px">
-        ${days.map((d,i)=>`<div class="slot ${D.wknd(d)?'wk':''}" style="left:${pct(i)}%;width:${pct(1)}%"></div>`).join('')}
+        ${cols.map(c=>`<div class="slot" style="left:${pct(c.i)}%;width:${pct(c.n)}%"></div>`).join('')}
         ${bars}${ghost}</div></div>`}).join('');
 
   $('#main').innerHTML=`<div class="paper card">
@@ -4001,16 +4219,17 @@ function vPlan(){
       <button class="b s" id="pb" title="Back">‹</button>
       <span class="dlabel">${planView==='week'
         ?`${D.short(S)} – ${D.short(E)}${D.monday(t)===S?' <b>This week</b>':''}`
-        :D.p(S).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span>
+        :D.p(anchor).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span>
       <button class="b s" id="pf" title="Forward">›</button>
       <button class="b s" id="pt">Today</button>
     </div>
-    <div class="cal"><div class="calin" style="--n:${N}">
+    <div class="pfree">${D.wknd(t)?'':freeRow('Free this week',t,D.add(m0,4))}${freeRow('Free next week',m1,D.add(m1,4))}</div>
+    <div class="cal"><div class="calin" style="--n:${month?W:5}">
       <div class="prow chead"><div class="pnm">Developer</div><div class="trk hd">${head}</div></div>
       ${rows}
     </div></div>
-    <div class="tips">Saturdays and Sundays are non-working — bookings skip them automatically. Drag across a row to book someone. Drag past the edge to carry on into the next week.
-      Book the same person again to run projects side by side. Tap a booking to change or remove it.</div>
+    <div class="tips">Tap a name, a free day or a name above to book someone. On a laptop you can also drag across a row,
+      and past the edge into the next week. Book the same person again to run projects side by side. Tap a booking to change or remove it.</div>
   </div>`;
 
   /* Rebuilding #main throws the calendar away and the new one starts at scrollLeft 0. On a
@@ -4026,7 +4245,9 @@ function vPlan(){
   $('#pt').onclick=()=>{anchor=null;render()};
 
   const dateAt=(trk,x)=>{const r=trk.getBoundingClientRect();
-    return D.add(S,Math.max(0,Math.min(N-1,Math.floor((x-r.left)/(r.width/N)))))};
+    return ax.at(Math.max(0,Math.min(N-1,Math.floor((x-r.left)/(r.width/N)))))};
+  $$('#main [data-book]').forEach(b=>b.onclick=()=>bookForm(b.dataset.book));
+  $$('#main .fch').forEach(b=>b.onclick=()=>bookForm(b.dataset.p,b.dataset.d));
 
   $$('#main .trk[data-p]').forEach(trk=>{
     trk.onpointerdown=ev=>{
@@ -4071,9 +4292,9 @@ document.addEventListener('pointermove',ev=>{
     if(cal&&cal.scrollLeft>1){cal.scrollLeft-=26;return}
     if(now-lastShift>320){lastShift=now;shiftPlan(-1);return}
   }
-  const {s:S,e:E}=planRange(), N=D.diff(S,E)+1;
+  const ax=planAxis(), N=ax.N;
   const i=Math.max(0,Math.min(N-1,Math.floor((ev.clientX-r.left)/(r.width/N))));
-  const d=D.add(S,i);
+  const d=ax.at(i);
   /* A press that never travelled is somebody tapping the row, or starting to scroll — not
      somebody booking a week. Only a real drag arms the booking. */
   if(DRAG.x!=null&&Math.abs(ev.clientX-DRAG.x)>24)DRAG.moved=true;
@@ -4102,11 +4323,50 @@ document.addEventListener('pointerup',ev=>{
     save();render();return;
   }
   DRAG=null;
-  if(!d.moved)return render();          // a tap books nobody
+  if(!d.moved){render();return bookForm(d.pid,d.s)}   // a tap is "book this person from here"
   const s=d.s<d.e?d.s:d.e, e=d.s<d.e?d.e:d.s;
   render();
   pickProject(d.x,d.y,null,v=>{if(v)addBooking(d.pid,s,e,v);save();render()});
 });
+
+/* Book somebody without dragging: a phone's way in, and the free list's. Quick ranges cover what
+   is booked most; the dates are there for the rest. A new project can be made right here. */
+function bookForm(pid,from){
+  if(!need())return;
+  const s0=nextWork(from||D.today()), fri=d=>D.add(D.monday(d),4), nmon=D.add(D.monday(s0),7);
+  const Q=[['This week',s0,fri(s0)],['Next week',nmon,D.add(nmon,4)],['2 weeks',s0,D.add(fri(s0),7)],
+    ['Rest of month',s0,prevWork(D.eom(s0))]];
+  const busy=DB.allocs.filter(a=>a.personId===pid&&a.end>=D.today()).sort((a,b)=>a.start<b.start?-1:1);
+  modal(`<div class="ch"><h2>Book ${esc(pname(pid))}</h2></div><div class="cb">
+    ${busy.length?`<div class="sub" style="margin-bottom:10px">Already on ${busy.map(a=>
+      `${esc(prname(a.projectId))} ${D.short(a.start)}–${D.short(a.end)}`).join(' · ')}</div>`:''}
+    <label class="f"><span class="lbl">Project</span><select id="bpj">${DB.projects.map(p=>
+      `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="+">+ New project…</option></select></label>
+    <label class="f hidden" id="bnw" style="margin-top:10px"><span class="lbl">New project name</span><input id="bnn" placeholder="Payments v2"></label>
+    <div class="chips" id="bq" style="margin-top:14px">${Q.map((q,i)=>`<button class="chip" data-i="${i}">${q[0]}</button>`).join('')}</div>
+    <div class="row" style="margin-top:12px;flex-wrap:nowrap">
+      <label class="f" style="flex:1"><span class="lbl">From</span><input type="date" id="bs" value="${Q[0][1]}"></label>
+      <label class="f" style="flex:1"><span class="lbl">To</span><input type="date" id="be" value="${Q[0][2]}"></label></div>
+    <div class="sub" id="bdn" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:16px"><button class="b p" id="ok">Book</button><button class="b" id="cx">Cancel</button></div></div>`);
+  const n=()=>{const a=$('#bs').value,b=$('#be').value,w=a&&b&&a<=b?D.wdays(a,b):0;
+    $('#bdn').textContent=w?`${w} working day${w===1?'':'s'}`:'Pick a range with a working day in it';
+    $$('#bq .chip').forEach((c,i)=>c.classList.toggle('on',Q[i][1]===a&&Q[i][2]===b))};
+  n();
+  $('#bq').onclick=e=>{const c=e.target.closest('[data-i]');if(!c)return;const q=Q[+c.dataset.i];
+    $('#bs').value=q[1];$('#be').value=q[2];n()};
+  $('#bs').onchange=$('#be').onchange=n;
+  $('#bpj').onchange=()=>{$('#bnw').classList.toggle('hidden',$('#bpj').value!=='+');if($('#bpj').value==='+')$('#bnn').focus()};
+  if(!DB.projects.length){$('#bpj').value='+';$('#bnw').classList.remove('hidden')}
+  $('#cx').onclick=close;
+  $('#ok').onclick=()=>{
+    let pj=$('#bpj').value;const a=$('#bs').value,b=$('#be').value;
+    if(!a||!b||!D.wdays(a<b?a:b,a<b?b:a))return toast('Pick a range with a working day in it',1);
+    if(pj==='+'){const nm=$('#bnn').value.trim();if(!nm)return toast('Name the new project',1);
+      pj=uid();DB.projects.push({id:pj,name:nm,color:PAL[DB.projects.length%PAL.length]})}
+    addBooking(pid,a,b,pj);save();close();render();
+    toast(`${pname(pid)} booked on ${prname(pj)}`)};
+}
 
 /* ==================== safety net: automatic snapshots ==================== */
 const SNAPKEY='devsamosa:snaps';
@@ -4222,7 +4482,8 @@ function buildMenu(){
   let html=item('imp','Import from Excel')+item('xlall','Download everything (Excel)')
     +item('back','Download backup')+item('restore','Restore from a file')
     +item('snaps','Backups &amp; undo')+sep;
-  html+=item('pw','Change password')+item('sec','Secret number')+sep;
+  html+=item('pw','Change password')+item('sec','Secret number')
+    +(STORE.mode==='github'&&GH.token?item('aikey','AI key',DB.aikey?'On':'Off'):'')+sep;
   /* on a shared password the repo is never shown, so name the action by what it
      costs you: the team password, rather than a repo you have never seen */
   html+=(STORE.mode==='github'
@@ -4246,11 +4507,13 @@ function buildMenu(){
     else if(a==='snaps')backupsForm();
     else if(a==='pw')passForm();
     else if(a==='sec')secretForm();
+    else if(a==='aikey')aiKeyForm();
     else if(a==='theme')toggleTheme();
     else if(a==='crit'){CRITTERS=!CRITTERS;toast('Critters '+(CRITTERS?'on':'off'));
       document.documentElement.classList.toggle('nocrit',!CRITTERS);
       if(!CRITTERS)$$('.critter').forEach(c=>c.remove())}
-    else if(a==='sync'){await load();render();toast('Up to date')}
+    /* in github mode a plain load() replaced the board, unsaved typing and all */
+    else if(a==='sync'){if(STORE.mode==='github'){if(await ghRebase())save()}else await load();render();toast('Up to date')}
     else if(a==='ghin')ghConnect();
     else if(a==='ghout'){clearInterval(GH.poll);ghForget();ghPinForget();ghMemForget();location.reload()}
     else if(a==='cloudin')cloudConnect();
@@ -4276,6 +4539,7 @@ function openMenu(){buildMenu();$('#menu').classList.remove('hidden');
 function closeMenu(){$('#menu').classList.add('hidden');document.removeEventListener('pointerdown',menuOut,true)}
 function menuOut(e){if(!$('#menu').contains(e.target)&&e.target.id!=='dots')closeMenu()}
 $('#dots').onclick=()=>$('#menu').classList.contains('hidden')?openMenu():closeMenu();
+$('#bell').onclick=()=>openAlerts();
 
 /* ==================== critters ==================== */
 const CAT='<svg viewBox="0 0 40 24"><path d="M6 24V10l4 3h20l4-3v14z" fill="currentColor" opacity=".92"/><path d="M6 12L4 3l7 5zM34 12l2-9-7 5z" fill="currentColor" opacity=".92"/><circle cx="15" cy="17" r="1.7" fill="var(--bg)"/><circle cx="25" cy="17" r="1.7" fill="var(--bg)"/><path d="M18.5 20h3l-1.5 1.6z" fill="var(--bg)"/></svg>';
@@ -4330,7 +4594,14 @@ function pickProject(x,y,existing,cb){
 }
 
 /* ==================== view: reports ==================== */
-let rep={period:'week',by:'person',from:'',to:''};
+/* One written digest, cut by period, people, projects and status, read either person by person
+   or project by project. Carried-forward work is the same task on several days, so a task is
+   keyed by who + project + its words and shown once with how many days it ran: the old report
+   counted update rows, which ranked whoever had the longest-running task as the busiest. */
+const REPKEY='devsamosa:rep';
+let rep={period:'week',by:'person',from:'',to:'',people:null,projects:null,status:null};
+try{Object.assign(rep,JSON.parse(localStorage.getItem(REPKEY)||'{}'))}catch(e){}
+const repKeep=()=>{try{localStorage.setItem(REPKEY,JSON.stringify(rep))}catch(e){}};
 const PERIODS=[['week','This week'],['lastweek','Last week'],['month','This month'],
   ['quarter','This quarter'],['year','This year'],['all','All time'],['custom','Pick dates']];
 function periodRange(){
@@ -4347,105 +4618,330 @@ function periodRange(){
 }
 const STCOLOR={planned:'var(--grey)',progress:'var(--blue)',blocked:'var(--red)',done:'var(--green)',
   ooo:'var(--purple)',unassigned:'var(--saffron)',notcall:'var(--indigo)'};
+const REPST=['done','progress','planned','blocked'];          /* the statuses a task can end on */
+const REPICON={done:'✓',progress:'→',planned:'○',blocked:'■'};
+
+function repModel(){
+  const[from,to]=periodRange();
+  const okP=id=>!rep.people||rep.people.includes(id), okJ=id=>!rep.projects||rep.projects.includes(id);
+  const rows=DB.updates.filter(u=>u.date>=from&&u.date<=to&&okP(u.personId))
+    .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const items=new Map(), away={};
+  rows.forEach(u=>{
+    if(!WORKING(u.status)){if(u.status==='ooo')(away[u.personId]=away[u.personId]||new Set()).add(u.date);return}
+    if(!okJ(u.projectId))return;
+    String(u.task||'').split('\n').map(stripMarks).filter(Boolean).forEach(t=>{
+      const k=u.personId+'|'+u.projectId+'|'+t.toLowerCase().replace(/\s+/g,' ');
+      const it=items.get(k)||{pid:u.personId,proj:u.projectId,days:new Set(),blocked:new Set()};
+      it.text=t;it.status=u.status;it.last=u.date;it.days.add(u.date);
+      if(u.status==='blocked')it.blocked.add(u.date);
+      items.set(k,it)});
+  });
+  const order=s=>REPST.indexOf(s);
+  const list=[...items.values()].filter(i=>!rep.status||rep.status.includes(i.status))
+    .sort((a,b)=>order(a.status)-order(b.status)||(a.last<b.last?1:-1));
+  const people=sortedPeople().filter(p=>okP(p.id));
+  const blocked=list.filter(i=>i.status==='blocked');
+  const count={};REPST.forEach(s=>count[s]=list.filter(i=>i.status===s).length);
+  const quiet=people.filter(p=>!list.some(i=>i.pid===p.id)&&!away[p.id]);
+  return{from,to,rows,list,away,people,blocked,count,quiet};
+}
+const repDays=n=>n>1?`${n} days`:'';
+const repSpan=(f,t)=>f.slice(0,7)===t.slice(0,7)
+  ?`${D.p(f).getDate()} – ${D.short(t)}`:`${D.short(f)} – ${D.short(t)}`;
 
 function vReports(){
-  const[from,to]=periodRange();
-  const rows=DB.updates.filter(u=>u.date>=from&&u.date<=to&&u.task);
-  const byPerson=rep.by==='person';
-  const nameOf=k=>byPerson?pname(k):prname(k);
-  const g={};
-  rows.forEach(r=>{const k=byPerson?r.personId:r.projectId;
-    g[k]=g[k]||{n:0,done:0,blocked:0,hrs:0,days:new Set(),other:new Set()};
-    g[k].n++;g[k].hrs+=+r.est||0;g[k].days.add(r.date);
-    g[k].other.add(byPerson?r.projectId:r.personId);
-    if(r.status==='done')g[k].done++;
-    if(r.status==='blocked')g[k].blocked++});
-  const list=Object.entries(g).map(([k,v])=>({k,...v,days:v.days.size,other:v.other.size}))
-    .sort((a,b)=>b.n-a.n);
-  const max=Math.max(1,...list.map(x=>x.n));
-  const st={};STATUSES.forEach(s=>st[s]=rows.filter(r=>r.status===s).length);
-  const active=new Set(rows.filter(r=>WORKING(r.status)).map(r=>r.personId)).size;
-  const projects=new Set(rows.map(r=>r.projectId)).size;
-  const anyHrs=rows.some(r=>+r.est>0);
-  const days=[...new Set(rows.map(r=>r.date))].sort();
-  const dayMax=Math.max(1,...days.map(d=>rows.filter(r=>r.date===d).length));
+  const M=repModel(), byPerson=rep.by==='person';
+  const label=(PERIODS.find(p=>p[0]===rep.period)||[])[1]||'Custom';
+  const fl=(sel,all,noun)=>!sel?`${noun}: All`:sel.length===1?`${noun}: ${all(sel[0])}`:`${noun}: ${sel.length}`;
+  const summary=`${M.list.length} task${M.list.length===1?'':'s'}`+(M.list.length
+    ?': '+REPST.filter(s=>M.count[s]).map(s=>`${M.count[s]} ${STLABEL[s].toLowerCase()}`).join(', '):'');
+  const st=s=>`<span class="st ${s}">${STLABEL[s]}</span>`;
+  const pj=id=>`<span class="rpj"><span class="dot" style="background:${prcolor(id)}"></span>${esc(prname(id))}</span>`;
 
-  const table=[[byPerson?'Developer':'Project','Updates','Done','Blocked',byPerson?'Projects':'People','Days active']
-    .concat(anyHrs?['Hours']:[]),
-    ...list.map(x=>[nameOf(x.k),x.n,x.done,x.blocked,x.other,x.days].concat(anyHrs?[+x.hrs.toFixed(1)]:[]))];
+  const blockedHTML=M.blocked.length?`<div class="rblk"><b>Blocked (${M.blocked.length})</b>
+    ${M.blocked.map(i=>`<div><b>${esc(pname(i.pid))}</b> · ${esc(prname(i.proj))}: ${esc(i.text)}
+      <span class="rdd">${i.blocked.size} day${i.blocked.size===1?'':'s'}</span></div>`).join('')}</div>`:'';
+
+  const personHTML=()=>`<div class="rdg">${M.people.map(p=>{
+    const mine=M.list.filter(i=>i.pid===p.id), off=M.away[p.id];
+    if(!mine.length&&!off)return'';
+    return`<div class="rdp"><h4>${esc(p.name)} ${[...new Set(mine.map(i=>i.proj))].map(pj).join('')}
+      ${off?`<span class="st ooo">OOO ${off.size} day${off.size===1?'':'s'}</span>`:''}</h4>
+      ${mine.length?`<ul>${mine.map(i=>`<li><span>${esc(i.text)}</span> ${st(i.status)}
+        <span class="rdd">${repDays(i.days.size)}</span></li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`;
+
+  const projectHTML=()=>{
+    const ids=[...new Set(M.list.map(i=>i.proj))]
+      .sort((a,b)=>prname(a).localeCompare(prname(b)));
+    return`<div class="rpc">${ids.map(id=>{
+      const mine=M.list.filter(i=>i.proj===id), d=mine.filter(i=>i.status==='done').length,
+        b=mine.filter(i=>i.status==='blocked').length;
+      return`<div class="rpcard"><h4><span class="dot" style="background:${prcolor(id)}"></span>${esc(prname(id))}
+        <span class="sp"></span><span class="rnum">${d} done${b?` · <em>${b} blocked</em>`:''}</span></h4>
+        <div class="rwho">${[...new Set(mine.map(i=>pname(i.pid)))].map(esc).join(' · ')}</div>
+        ${mine.map(i=>`<div class="rln ${i.status}"><i>${REPICON[i.status]}</i><span>${esc(i.text)}
+          <em>${esc(pname(i.pid))}${i.days.size>1?' · '+repDays(i.days.size):''}</em></span></div>`).join('')}</div>`}).join('')}</div>`;
+  };
 
   $('#main').innerHTML=`
   <div class="paper card">
     <div class="tbar">
       <select id="rp" style="width:auto;min-width:148px">${PERIODS.map(([v,l])=>`<option value="${v}" ${rep.period===v?'selected':''}>${l}</option>`).join('')}</select>
       ${rep.period==='custom'
-        ?`<input type="date" id="rf" value="${from}" style="width:144px"><span class="sub">to</span><input type="date" id="rt" value="${to}" style="width:144px">`
-        :`<span class="dlabel">${D.long(from)} — ${D.long(to)}</span>`}
+        ?`<input type="date" id="rf" value="${M.from}" style="width:144px"><span class="sub">to</span><input type="date" id="rt" value="${M.to}" style="width:144px">`
+        :`<span class="dlabel">${D.long(M.from)} — ${D.long(M.to)}</span>`}
       <div class="sp"></div>
       <div class="seg" id="byseg"><button data-b="person" aria-selected="${byPerson}">By developer</button>
         <button data-b="project" aria-selected="${!byPerson}">By project</button></div>
-      <button class="b w s" id="ct">Copy for Teams</button>
-      <button class="b s" id="xl">Excel</button>
     </div>
-
+    <div class="tbar rfil">
+      <button class="b s${rep.people?' on':''}" id="fpe">${esc(fl(rep.people,pname,'People'))} ▾</button>
+      <button class="b s${rep.projects?' on':''}" id="fpj">${esc(fl(rep.projects,prname,'Projects'))} ▾</button>
+      <button class="b s${rep.status?' on':''}" id="fst">${esc(fl(rep.status,s=>STLABEL[s],'Status'))} ▾</button>
+      <div class="sp"></div>
+      <button class="b w s" id="share">Share ▾</button>
+    </div>
     <div class="cb">
-      <div class="bigstats">
-        <div class="bs"><div class="bsv">${rows.length}</div><div class="bsl">updates logged</div></div>
-        <div class="bs"><div class="bsv">${active}<span class="bso">/${DB.people.length}</span></div><div class="bsl">developers active</div></div>
-        <div class="bs"><div class="bsv">${projects}</div><div class="bsl">projects worked on</div></div>
-        <div class="bs"><div class="bsv" style="color:${st.blocked?'var(--red)':'var(--txt)'}">${st.blocked}</div><div class="bsl">blocked right now</div></div>
-      </div>
+      <div class="rsum">${repSpan(M.from,M.to)} · ${M.people.length} ${M.people.length===1?'person':'people'} · ${summary}</div>
+      ${M.list.length||Object.keys(M.away).length?blockedHTML+(byPerson?personHTML():projectHTML())
+        :`<div class="empty"><h3>Nothing matches</h3><p>Widen the dates or the filters, or fill in today's standup first.</p></div>`}
+      ${M.quiet.length&&M.list.length?`<div class="rquiet">No update in this period: ${M.quiet.map(p=>esc(p.name)).join(', ')}</div>`:''}
     </div>
-
-    ${rows.length?`
-    <div class="cb secn">
-      <div class="secl">How the work is going</div>
-      <div class="statbar">${STATUSES.filter(s=>st[s]).map(s=>
-        `<div class="stg" style="width:${st[s]/rows.length*100}%;background:${STCOLOR[s]}" title="${STLABEL[s]}: ${st[s]}"></div>`).join('')}</div>
-      <div class="stleg">${STATUSES.map(s=>`<span class="stlg"><i style="background:${STCOLOR[s]}"></i>${STLABEL[s]}
-        <b>${st[s]}</b></span>`).join('')}</div>
-    </div>
-
-    <div class="cb secn">
-      <div class="secl">${byPerson?'Who did the most':'Where the work went'}</div>
-      <div class="ranks">${list.map((x,i)=>`<div class="rk">
-        <span class="rkn">${i+1}</span>
-        <span class="rkname" title="${esc(nameOf(x.k))}">${esc(nameOf(x.k))}</span>
-        <span class="rkbar"><i style="width:${x.n/max*100}%"></i>
-          ${x.blocked?`<em style="width:${x.blocked/max*100}%"></em>`:''}</span>
-        <span class="rkv">${x.n}</span>
-        <span class="rkm">${x.done} done${x.blocked?` · ${x.blocked} blocked`:''}</span>
-      </div>`).join('')}</div>
-    </div>
-
-    <div class="cb secn">
-      <div class="secl">Updates per day</div>
-      <div class="spark">${days.map(d=>`<span class="spk" title="${D.long(d)}: ${rows.filter(r=>r.date===d).length}">
-        <i style="height:${rows.filter(r=>r.date===d).length/dayMax*100}%"></i>
-        <em>${D.p(d).getDate()}</em></span>`).join('')}</div>
-    </div>
-
-    <div class="scrollx"><table class="resp">
-      <thead><tr>${table[0].map((h,i)=>`<th class="${i?'n':''}">${h}</th>`).join('')}</tr></thead>
-      <tbody>${table.slice(1).map(r=>`<tr>${r.map((c,i)=>
-        `<td data-l="${table[0][i]}" class="${i?'n':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div>`
-    :`<div class="empty"><h3>Nothing logged in this period</h3>
-      <p>Pick a wider date range, or fill in today's standup first.</p></div>`}
   </div>`;
 
-  $('#rp').onchange=e=>{rep.period=e.target.value;render()};
-  $('#byseg').onclick=e=>{const b=e.target.closest('button[data-b]');if(b){rep.by=b.dataset.b;render()}};
-  if($('#rf')){$('#rf').onchange=e=>{rep.from=e.target.value;render()};$('#rt').onchange=e=>{rep.to=e.target.value;render()}}
-  const label=(PERIODS.find(p=>p[0]===rep.period)||[])[1]||'Custom';
-  $('#ct').onclick=()=>copyTable(table,`DevSamosa · ${label} · ${byPerson?'by developer':'by project'}`);
-  $('#xl').onclick=()=>xlsx([
-    {name:'Summary',rows:table},
+  const go=()=>{repKeep();render()};
+  $('#rp').onchange=e=>{rep.period=e.target.value;go()};
+  $('#byseg').onclick=e=>{const b=e.target.closest('button[data-b]');if(b){rep.by=b.dataset.b;go()}};
+  if($('#rf')){$('#rf').onchange=e=>{rep.from=e.target.value;go()};$('#rt').onchange=e=>{rep.to=e.target.value;go()}}
+  $('#fpe').onclick=e=>checkPop(e.currentTarget,sortedPeople().map(p=>[p.id,p.name]),rep.people,v=>{rep.people=v;go()});
+  $('#fpj').onclick=e=>checkPop(e.currentTarget,[...DB.projects].sort((a,b)=>a.name.localeCompare(b.name))
+    .map(p=>[p.id,p.name,p.color]),rep.projects,v=>{rep.projects=v;go()});
+  $('#fst').onclick=e=>checkPop(e.currentTarget,REPST.map(s=>[s,STLABEL[s],STCOLOR[s]]),rep.status,v=>{rep.status=v;go()});
+
+  const title=`DevSamosa · ${label} · ${repSpan(M.from,M.to)}`;
+  const doCopy=()=>{
+    const groups=byPerson
+      ?M.people.map(p=>[p.name+(M.away[p.id]?` (OOO ${M.away[p.id].size}d)`:''),M.list.filter(i=>i.pid===p.id),'proj'])
+      :[...new Set(M.list.map(i=>i.proj))].map(id=>[prname(id),M.list.filter(i=>i.proj===id),'pid']);
+    const line=(i,o)=>`${REPICON[i.status]} ${i.text} — ${o==='proj'?prname(i.proj):pname(i.pid)}, ${STLABEL[i.status].toLowerCase()}${i.days.size>1?', '+i.days.size+' days':''}`;
+    const used=groups.filter(g=>g[1].length||/OOO/.test(g[0]));
+    const text=[title,summary,...(M.blocked.length?['',`Blocked (${M.blocked.length})`,...M.blocked.map(i=>`■ ${pname(i.pid)} · ${prname(i.proj)}: ${i.text} (${i.blocked.size}d)`)]:[]),
+      ...used.flatMap(([h,l,o])=>['',h,...l.map(i=>line(i,o))])].join('\n');
+    const html=`<p><b>${esc(title)}</b><br>${esc(summary)}</p>`+
+      (M.blocked.length?`<p><b style="color:#C62828">Blocked (${M.blocked.length})</b><br>${M.blocked.map(i=>
+        `${esc(pname(i.pid))} · ${esc(prname(i.proj))}: ${esc(i.text)} (${i.blocked.size}d)`).join('<br>')}</p>`:'')+
+      used.map(([h,l,o])=>`<p><b>${esc(h)}</b>${l.length?'<br>'+l.map(i=>esc(line(i,o))).join('<br>'):''}</p>`).join('');
+    clip(html,text,'Copied — paste into Teams');
+  };
+  const doXl=()=>xlsx([
+    {name:'Report',rows:[['Developer','Project','Task','Status','Days','Blocked days','Last update'],
+      ...M.list.map(i=>[pname(i.pid),prname(i.proj),i.text,STLABEL[i.status],i.days.size,i.blocked.size,i.last])]},
     {name:'All updates',rows:[['Date','Developer','Project','Task','Status'],
-      ...[...rows].sort((a,b)=>a.date<b.date?-1:1)
+      ...M.rows.filter(r=>r.task&&(!rep.projects||rep.projects.includes(r.projectId)))
         .map(r=>[r.date,pname(r.personId),prname(r.projectId),r.task,STLABEL[r.status]||r.status])]}
-  ],`devsamosa-report-${from}_${to}`);
+  ],`devsamosa-report-${M.from}_${M.to}`);
+  $('#share').onclick=e=>miniMenu(e.currentTarget,[['Copy for Teams',doCopy],['Download Excel',doXl]]);
 }
+
+/* a ticked list under a button; null means "all", which is also what un-ticking everything gives */
+function checkPop(btn,opts,sel,cb){
+  const r=btn.getBoundingClientRect(), on=new Set(sel||opts.map(o=>o[0]));
+  const pop=document.createElement('div');
+  pop.className='menu mini ckpop';
+  pop.innerHTML=`<label class="ckr ckall"><input type="checkbox" ${on.size===opts.length?'checked':''}><span>All</span></label>`+
+    opts.map(([v,l,c])=>`<label class="ckr"><input type="checkbox" value="${esc(v)}" ${on.has(v)?'checked':''}>
+      ${c?`<span class="dot" style="background:${c}"></span>`:''}<span>${esc(l)}</span></label>`).join('');
+  document.body.appendChild(pop);
+  pop.style.top=Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8)+'px';
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+'px';
+  const boxes=$$('input[value]',pop), all=$('.ckall input',pop);
+  all.onchange=()=>boxes.forEach(b=>b.checked=all.checked);
+  boxes.forEach(b=>b.onchange=()=>all.checked=boxes.every(x=>x.checked));
+  const out=e=>{if(pop.contains(e.target))return;
+    pop.remove();document.removeEventListener('pointerdown',out,true);
+    const v=boxes.filter(b=>b.checked).map(b=>b.value);
+    cb(v.length&&v.length<opts.length?v:null)};
+  setTimeout(()=>document.addEventListener('pointerdown',out,true),0);
+}
+
+/* ==================== alerts ==================== */
+/* Worked out from the board each time they are drawn, so there is nothing to keep in step with
+   it. Only two things are stored, both in shared.json: the manager's own reminders, and which
+   alerts were marked seen today (gone tomorrow, so anything still true comes back). Shown three
+   ways from the one list: the bell, the card before the call, and a flag on the person. */
+const pidName=id=>person(id)?.name||(String(id).indexOf('roster:')===0?String(id).slice(7):'—');
+const firstLine=t=>{const x=String(t||'').split('\n').map(stripMarks).filter(Boolean)[0]||'';
+  return x.length>70?x.slice(0,68)+'…':x};
+const ALICON={remind:'✎',blocked:'!',missing:'?',stuck:'↻',away:'☾',over:'2×',free:'◷',nextweek:'◷'};
+const MISSAFTER=630;                       /* 10:30, when the call is over (see DAY in the office) */
+/* Plan alerts describe bookings, not a day, so Seen keeps them away until the bookings change —
+   their keys carry what they were worked out from. The rest come back tomorrow if still true. */
+const PLANK=new Set(['over','free','nextweek']);
+function alertList(all){
+  const t=D.today(), seen=DB.seen||{}, out=[];
+  const add=a=>{a.hid=a.k!=='remind'&&(seen[a.key]===t||seen[a.key]==='*');out.push(a)};
+  const idx={};
+  DB.updates.forEach(u=>{const p=idx[u.personId]||(idx[u.personId]={});(p[u.date]||(p[u.date]=[])).push(u)});
+  const on=(pid,d)=>(idx[pid]&&idx[pid][d])||[];
+  const back=d=>prevWork(D.add(d,-1)), last=prevWork(t);
+  const awayOn=(pid,d)=>on(pid,d).some(u=>u.status==='ooo')||((DB.away||{})[d]||[]).includes(pid);
+  /* working days in a row a test held, ending today — or the day before, if today is not filled in yet */
+  const streak=(pid,test)=>{let d=last,n=0;if(!on(pid,d).length&&!awayOn(pid,d))d=back(d);
+    while(n<60&&test(d)){n++;d=back(d)}return n};
+  const nm=D.add(D.monday(t),7), nf=D.add(nm,4);
+
+  (DB.reminders||[]).filter(r=>r.date<=t).forEach(r=>add({key:'r:'+r.id,k:'remind',pid:r.pid,rid:r.id,flag:'✎',
+    title:`Check on <b>${esc(pidName(r.pid))}</b>${r.text?': '+esc(r.text):''}`,
+    sub:r.date<t?`Your reminder · was due ${D.short(r.date)}`:'Your reminder · today'}));
+
+  DB.people.forEach(p=>{
+    const n=streak(p.id,d=>on(p.id,d).some(u=>u.status==='blocked'));
+    if(n<2)return;
+    const r=[...on(p.id,last),...on(p.id,back(last))].find(u=>u.status==='blocked')||{};
+    add({key:'b:'+p.id,k:'blocked',pid:p.id,flag:n+'d',go:'row',
+      title:`<b>${esc(p.name)}</b> blocked ${n} days`,sub:[prname(r.projectId),firstLine(r.task)].filter(Boolean).join(' · ')});
+  });
+
+  if(!D.wknd(t)&&(()=>{const x=new Date();return x.getHours()*60+x.getMinutes()})()>=MISSAFTER){
+    const miss=sortedPeople().filter(p=>{const r=on(p.id,t);
+      return !awayOn(p.id,t)&&!r.some(u=>u.task||u.status==='notcall')});
+    if(miss.length)add({key:'m:'+t,k:'missing',go:'standup',
+      title:`<b>${miss.length} not filled in</b> today`,sub:miss.map(p=>p.name).join(', ')});
+  }
+
+  DB.people.forEach(p=>{
+    const lines=new Map();
+    for(let d=D.add(t,-28);d<=t;d=D.add(d,1))on(p.id,d).forEach(u=>{if(!WORKING(u.status))return;
+      String(u.task||'').split('\n').map(stripMarks).filter(Boolean).forEach(x=>{const k=x.toLowerCase();
+        const o=lines.get(k)||{x,n:0,days:new Set()};o.days.add(d);o.st=u.status;o.last=d;o.proj=u.projectId;lines.set(k,o)})});
+    const s=[...lines.values()].filter(o=>o.days.size>=5&&o.st!=='done'&&o.st!=='blocked'&&o.last>=back(last))
+      .sort((a,b)=>b.days.size-a.days.size)[0];
+    if(s)add({key:'s:'+p.id+':'+s.x.toLowerCase().slice(0,40),k:'stuck',pid:p.id,flag:'↻',go:'row',
+      title:`<b>${esc(p.name)}</b>’s task has run ${s.days.size} days`,sub:`${prname(s.proj)} · ${s.x.length>70?s.x.slice(0,68)+'…':s.x}`});
+  });
+
+  const cast=[...DB.people.map(p=>[p.id,p.name]),
+    ...(DB.roster||[]).filter(n=>!DB.people.some(p=>p.name===n)).map(n=>['roster:'+n,n])];
+  cast.forEach(([id,name])=>{
+    const n=streak(id,d=>awayOn(id,d));
+    if(n>=3)add({key:'a:'+id,k:'away',pid:id,flag:n+'d',
+      title:`<b>${esc(name)}</b> out ${n} working days in a row`,sub:'Worth a check-in'});
+  });
+
+  DB.people.forEach(p=>{
+    for(let d=t;d<=nf;d=D.add(d,1)){if(D.wknd(d)||loadOn(p.id,d)<=100)continue;
+      const bk=DB.allocs.filter(a=>a.personId===p.id&&a.start<=d&&a.end>=d);
+      add({key:'o:'+p.id+':'+bk.map(a=>a.id+a.start+a.end).sort().join(','),k:'over',pid:p.id,go:'plan',
+        title:`<b>${esc(p.name)}</b> booked on ${bk.length} projects at once from ${D.short(d)}`,
+        sub:[...new Set(bk.map(a=>prname(a.projectId)))].join(' + ')+` · ${loadOn(p.id,d)}% in all`});
+      break}
+  });
+
+  DB.people.forEach(p=>{
+    if(!loadOn(p.id,t))return;
+    const f=nextFree(p.id);
+    if(f<=t||f>=nm)return;                 /* free from next week on is the next alert's job */
+    add({key:'f:'+p.id+':'+f,k:'free',pid:p.id,go:'plan',
+      title:`<b>${esc(p.name)}</b> free from ${D.p(f).toLocaleDateString('en-GB',{weekday:'long'})}`,
+      sub:`Nothing booked after ${D.short(prevWork(D.add(f,-1)))}`});
+  });
+
+  if(D.p(t).getDay()>=3||D.wknd(t)){        /* from Wednesday, when next week is worth planning */
+    const idle=sortedPeople().filter(p=>!DB.allocs.some(a=>a.personId===p.id&&a.start<=nf&&a.end>=nm));
+    if(idle.length)add({key:'n:'+nm+':'+idle.map(p=>p.id).join(','),k:'nextweek',go:'plan',
+      title:`<b>${idle.length} ${idle.length===1?'person has':'people have'}</b> nothing booked next week`,
+      sub:idle.map(p=>p.name).join(', ')});
+  }
+  return all?out:out.filter(a=>!a.hid);
+}
+/* the one flag a person wears: the most pressing thing about them. Plan alerts stay in the list —
+   two projects at once is normal here, and a red nameplate for it would be noise */
+const FLAGORDER=['blocked','remind','away','stuck'];
+function flagsBy(L){
+  const m={};
+  (L||alertList()).forEach(a=>{if(!a.pid||!a.flag)return;
+    const cur=m[a.pid];if(!cur||FLAGORDER.indexOf(a.k)<FLAGORDER.indexOf(cur.k))m[a.pid]=a});
+  return m;
+}
+const flagHTML=a=>a?`<span class="afl k-${a.k}" title="${esc(a.title.replace(/<[^>]+>/g,''))}">${esc(a.flag)}</span>`:'';
+function bellSync(){
+  const b=$('#bell');if(!b)return;
+  const n=alertList().length;
+  b.classList.toggle('has',n>0);
+  $('#belln').textContent=n>99?'99+':n||'';
+  b.title=n?`${n} alert${n===1?'':'s'}`:'No alerts';
+}
+function openRow(pid){
+  close();view='today';todayMode='entry';day=D.today();render();
+  const f=$$(`#main tr[data-p="${pid}"] .c-tk`)[0];
+  if(f){f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.focus(),260)}
+}
+function openAlerts(brief){
+  const L=alertList(), t=D.today();
+  const acts=a=>{
+    if(a.k==='remind')return`<button class="b s" data-a="done">Done</button><button class="b s ghost" data-a="tmr">Tomorrow</button>`;
+    const go={row:'Open',plan:'Plan',standup:'Standup'}[a.go];
+    return (go?`<button class="b s" data-a="go">${go}</button>`:'')+`<button class="b s ghost" data-a="seen">Seen</button>`;
+  };
+  const clock=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  modal(`<div class="ch"><h2>${brief?'Before the call':'Alerts'}</h2>
+      <span class="sub">${brief?`${D.p(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})} · ${clock}`
+        :L.length?`${L.length} to look at`:''}</span></div>
+    <div class="cb alist">${L.length?L.map((a,i)=>`<div class="al" data-i="${i}">
+        <span class="aic k-${a.k}">${ALICON[a.k]}</span>
+        <div class="alx"><div class="alt">${a.title}</div>${a.sub?`<div class="als">${esc(a.sub)}</div>`:''}
+          <div class="aacts">${acts(a)}</div></div></div>`).join('')
+      :'<div class="empty" style="padding:26px 10px">Nothing needs you right now.</div>'}</div>
+    <div class="cb row">${brief
+      ?'<button class="b p" id="ago">Start standup</button><button class="b" id="acx">Later</button>'
+      :`${ADMIN?'<button class="b s" id="arem">+ Reminder</button>':''}<div class="sp"></div><button class="b" id="acx">Close</button>`}</div>`);
+  $('#acx').onclick=close;
+  if($('#ago'))$('#ago').onclick=()=>{close();view='today';todayMode='entry';day=D.today();render()};
+  if($('#arem'))$('#arem').onclick=()=>remindForm();
+  $$('.alist .al').forEach(el=>el.onclick=e=>{
+    const b=e.target.closest('button[data-a]');if(!b)return;
+    const a=L[+el.dataset.i], how=b.dataset.a;
+    if(how==='go'){close();if(a.go==='row')return openRow(a.pid);view=a.go==='plan'?'plan':'today';
+      if(view==='today'){todayMode='entry';day=t}return render()}
+    if(how==='seen'){const live=new Set(alertList(1).map(x=>x.key)),s={};
+      Object.entries(DB.seen||{}).forEach(([k,v])=>{if(v===t||(v==='*'&&live.has(k)))s[k]=v});
+      s[a.key]=PLANK.has(a.k)?'*':t;DB.seen=s}
+    if(how==='done')DB.reminders=(DB.reminders||[]).filter(r=>r.id!==a.rid);
+    if(how==='tmr'){const r=(DB.reminders||[]).find(r=>r.id===a.rid);if(r)r.date=nextWork(D.add(t,1))}
+    save();el.classList.add('gone');
+    setTimeout(()=>{openAlerts(brief);bellSync();refreshFlags()},180);
+  });
+}
+function remindForm(pid){
+  if(!need())return;
+  const cast=[...sortedPeople().map(p=>[p.id,p.name]),
+    ...(DB.roster||[]).filter(n=>!DB.people.some(p=>p.name===n)).sort().map(n=>['roster:'+n,n])];
+  modal(`<div class="ch"><h2>Remind me</h2></div><div class="cb">
+    <label class="f"><span class="lbl">Check on</span><select id="rmp">${cast.map(([id,n])=>
+      `<option value="${esc(id)}"${id===pid?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    <label class="f" style="margin-top:12px"><span class="lbl">About (optional)</span><input id="rmt" placeholder="the release branch"></label>
+    <label class="f" style="margin-top:12px"><span class="lbl">On</span><input type="date" id="rmd" value="${nextWork(D.add(D.today(),1))}"></label>
+    <div class="row" style="margin-top:16px"><button class="b p" id="ok">Save</button><button class="b" id="cx">Cancel</button></div></div>`,
+    ()=>$('#rmt').focus());
+  $('#cx').onclick=close;
+  $('#ok').onclick=()=>{const d=$('#rmd').value||D.today();
+    DB.reminders=[...(DB.reminders||[]),{id:uid(),pid:$('#rmp').value,text:$('#rmt').value.trim(),date:d}];
+    save();close();bellSync();refreshFlags();
+    toast(`Reminder set for ${d===D.today()?'today':D.short(d)}`)};
+  $('#rmt').onkeydown=e=>{if(e.key==='Enter')$('#ok').click()};
+}
+/* the card before the call: once a day per device, on a working day, only if there is something */
+const BRIEFKEY='devsamosa:brief';
+function briefMaybe(){
+  if(!ADMIN||!DB.people.length||D.wknd(D.today()))return;
+  let seen='';try{seen=localStorage.getItem(BRIEFKEY)||''}catch(e){}
+  if(seen===D.today()||!alertList().length)return;
+  try{localStorage.setItem(BRIEFKEY,D.today())}catch(e){}
+  if($('#modal').classList.contains('hidden')&&!$('#lock:not(.hidden)'))openAlerts(1);
+}
+/* flags live on the Office rail and floor, which redraw on their own schedule */
+function refreshFlags(){if(view==='office')OFFICE.show();else if(view==='today')render()}
 
 /* ==================== view: setup ==================== */
 function vSetup(){
@@ -4470,18 +4966,18 @@ function vSetup(){
           <i class="dot" style="background:${p.color}"></i>${esc(p.name)}<button class="i delp" style="font-size:12px;padding:2px 4px" title="Remove project">✕</button></span>`).join('')
           ||'<span class="sub">No projects yet — add the first one.</span>'}</div></div>
     </div></div>`;
-  $('#ap').onclick=personForm;
+  $('#ap').onclick=()=>OFFICE.addDev();
   $('#apr').onclick=projectForm;
   $$('#main tbody tr[data-id]').forEach(tr=>{
     const rl=tr.querySelector('.c-role');
     if(rl)rl.onchange=()=>{person(tr.dataset.id).role=rl.value==='—'?'':rl.value;save('Role updated')};
     const av=tr.querySelector('.c-av');
     if(av)av.onchange=()=>{person(tr.dataset.id).avail=av.value;av.className='c-av av-'+av.value;save('Availability updated')};
-    tr.querySelector('.del').onclick=()=>{const id=tr.dataset.id;
-      if(!confirm('Remove this person along with their updates and allocations?'))return;
-      DB.people=DB.people.filter(p=>p.id!==id);DB.updates=DB.updates.filter(u=>u.personId!==id);
-      DB.allocs=DB.allocs.filter(a=>a.personId!==id);save('Removed');
-      if(id===ME){clearSession();ME=null;return lockScreen()} render()};
+    /* the same removal as the Office card's: off the board, the plan and the floor. This one
+       used to skip the roster, so the person stayed on the Office as a visitor card */
+    tr.querySelector('.del').onclick=async()=>{const id=tr.dataset.id;
+      if(!await removePerson(id))return;
+      if(id===ME){clearSession();ME=null;return lockScreen()}};
   });
   $$('.delp').forEach(b=>b.onclick=()=>{DB.projects=DB.projects.filter(p=>p.id!==b.closest('.pill').dataset.id);save('Removed');render()});
 }
@@ -4491,7 +4987,7 @@ function firstRun(){
     <p>Add the people you run standup with and the projects they work on. After that a whole day takes about a minute to log.</p>
     <div class="row" style="justify-content:center">
       <button class="b p" id="s1">Add people</button><button class="b" id="s2">Try demo data</button></div></div></div>`;
-  $('#s1').onclick=()=>{view='setup';render();personForm()};
+  $('#s1').onclick=()=>OFFICE.addDev();
   $('#s2').onclick=()=>{seed();save();render();toast('Demo data loaded')};
 }
 
@@ -4533,7 +5029,7 @@ function passForm(){
 }
 function updateForm(id,preset){
   if(!need())return;
-  if(!DB.people.length){view='setup';render();return personForm()}
+  if(!DB.people.length)return OFFICE.addDev();
   if(!DB.projects.length){toast('Add a project first',1);view='setup';render();return projectForm()}
   const u=id?DB.updates.find(x=>x.id===id)
     :{personId:preset||ME||DB.people[0].id,projectId:DB.projects[0].id,task:'',est:4,spent:0,status:'progress'};
@@ -4614,14 +5110,18 @@ function copyTable(rows,title){
   const flat=c=>String(c??'').split('\n').map(x=>x.trim()).filter(Boolean).join(' · ');
   const md=`**${title}**\n\n| ${rows[0].join(' | ')} |\n|${rows[0].map(()=>'---').join('|')}|\n`+
     rows.slice(1).map(r=>`| ${r.map(flat).join(' | ')} |`).join('\n');
-  const fb=()=>{const ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.opacity=0;
+  clip(html,md,'Copied — paste into Teams as a table');
+}
+/* rich text where the clipboard takes it, plain text where it does not */
+function clip(html,text,ok){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity=0;
     document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();
     toast('Copied as text — paste into Teams')};
   if(navigator.clipboard&&window.ClipboardItem){
     navigator.clipboard.write([new ClipboardItem({
       'text/html':new Blob([html],{type:'text/html'}),
-      'text/plain':new Blob([md],{type:'text/plain'})})])
-      .then(()=>toast('Copied — paste into Teams as a table')).catch(fb);
+      'text/plain':new Blob([text],{type:'text/plain'})})])
+      .then(()=>toast(ok)).catch(fb);
   }else fb();
 }
 function xlsx(sheets,file){
@@ -4972,7 +5472,7 @@ function importPreview(rows,from){
         est:+r.est||0,spent:0,status:r.status});n++;
     });
     save();close();
-    view='reports';rep.period='custom';rep.from=from;rep.to=D.today();
+    view='reports';rep.period='custom';rep.from=from;rep.to=D.today();rep.people=rep.projects=rep.status=null;
     render();toast(`Imported ${n} updates`);
   };
 }
@@ -5042,6 +5542,7 @@ function seed(){
          back an admin, which is the sort of hole that only shows up once somebody actually
          uses the guest link. */
       if(live&&live.demo){await demoStart();return}
+      if(live&&live.token&&live.role==='reader'){await readerStart(live);return}
       if(live&&live.token){
         Object.assign(GH,{owner:live.owner,repo:live.repo,
           branch:live.branch||'main',token:live.token});

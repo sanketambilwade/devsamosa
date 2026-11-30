@@ -146,14 +146,64 @@ blob and then the guest one; AES-GCM throws on the wrong key, so the same field 
 sign-in and the role check and neither password tells you anything about the other. When a
 guest password is set, the line under the box says so.
 
-**Why a second token rather than a setting.** The encrypted blob is published in `index.html`.
-Anyone with a password can decrypt their own half of it and read the token inside. If both
-passwords opened the same write token, a guest could just take it and change the board outside
-the app. With a read-only token there is nothing to take: GitHub refuses the write, whatever
-they do with it.
+**Why viewers (below) need a token of their own.** The encrypted blobs are published in
+`index.html`. Anyone with a password can decrypt their own blob and read the token inside. If
+the viewer password opened the team's write token, a viewer could take it and change the board
+outside the app. With a read-only token there is nothing to take: GitHub refuses the write,
+whatever they do with it. A guest needs no token at all, because the sample board is built in.
 
 Guests get no PIN. They type the password each time, and nothing is left in their browser when
 the tab closes.
+
+### Read-only viewers: the real reports, nothing else
+
+For people who should see the **real** board's reports but never change anything, such as a
+manager or a client lead. A viewer lands on **Reports** and that is the whole app for them: no
+other tabs, no alerts, no menu. They can change the period and the filters, then **Share → Copy
+for Teams** or **Share → Download Excel**.
+
+This one does need a second GitHub token, because it reads your real repository:
+
+1. **github.com/settings/personal-access-tokens** → **Generate new token**. Name it
+   `devsamosa-viewer`.
+2. **Repository access** → *Only select repositories* → **`devsamosa-data`**.
+3. **Permissions** → *Repository permissions* → **Contents** → **Read-only**. Nothing else.
+4. Choose the longest expiry you can, generate, and copy the token.
+
+Then:
+
+```
+node set-viewer-password.js
+```
+
+It asks for the repository and that token, and then **tries a harmless write with it. If GitHub
+accepts the write, it refuses the token**, because anyone with the viewer password could lift the
+token out of the page. It suggests a seven-word password and writes one line of `index.html`
+(`GHREAD`). Commit and push, then send people the link and the viewer password. They sign in
+in the same box as everyone else.
+
+- **Viewers can read all of the board's data**, not only what Reports shows, if they go looking
+  with the browser's developer tools. Give the password only to people who may see all of it.
+- Viewers get no PIN. They type the password each session; their browser can remember it.
+- **To cut viewers off:** delete `devsamosa-viewer` on GitHub. That works at once, even for
+  someone signed in right now. To give access to a new set of people, make a new token and run
+  the script again.
+- When the token expires, viewers see "The board's GitHub access has expired". Make a new one
+  and run the script again.
+- `node set-viewer-password.js --off` removes viewer sign-in from the app.
+
+### Who gets what
+
+| password | who | what they get | set by |
+|---|---|---|---|
+| team | you, and anyone who runs the standup | everything | `setup-shared-login.js` |
+| viewer | people who need the reports | Reports only, real data, Copy for Teams and Excel | `set-viewer-password.js` |
+| guest | anyone, for a trial | every tab, **invented** sample data, nothing saved | `set-guest-password.js` |
+
+There is no list of user accounts. **Giving someone access means sending them the link and one
+of these passwords.** Taking it away means changing that password, and for team and viewer
+also replacing the GitHub token, because a device that already signed in keeps working until
+the token is gone.
 
 ### Changing the passwords
 
